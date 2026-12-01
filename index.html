@@ -334,38 +334,6 @@
       );
     });
 
-    // ========================================
-    // HERO SIGNAL VISUALIZATION
-    // ========================================
-
-    const signal = document.getElementById('signal');
-
-    for (let i = 0; i < 105; i++) {
-      let x = i / 104;
-
-      let env =
-        .1 +
-        (.88 * Math.exp(-Math.pow((x - .57) / .15, 2))) +
-        (.24 * Math.exp(-Math.pow((x - .25) / .12, 2)));
-
-      let height = Math.max(
-        3,
-        Math.min(
-          100,
-          env * (
-            24 +
-            76 * Math.abs(
-              Math.sin(i * 1.73) * Math.cos(i * .41)
-            )
-          )
-        )
-      );
-
-      const bar = document.createElement('i');
-      bar.style.height = height + '%';
-
-      signal.appendChild(bar);
-    }
 
     // ========================================
     // HTML ESCAPING
