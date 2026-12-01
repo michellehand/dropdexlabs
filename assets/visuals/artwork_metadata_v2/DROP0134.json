@@ -1,0 +1,18 @@
+{
+  "signature": "84798e58d8a1eb4cba1405d43b23d8e0888772dbde2f3986607775c6dd1b414d",
+  "inputs": {
+    "power_score_abs": 46.75632786343694,
+    "production_score_abs": 34.849903259620305,
+    "build_score_abs": 62.1863440526236,
+    "tonality_score_abs": 55.385519573457636,
+    "style_score_abs": 50.122207511354475,
+    "aggression_score_abs": 43.10543102142857,
+    "sub_impact_ratio": 474.6041387,
+    "stereo_width_postdrop": 0.046373188,
+    "spectral_flatness_postdrop": 0.004527584,
+    "onset_density_postdrop": 2.6,
+    "harmonic_ratio_postdrop": 0.907094202,
+    "class": "Vacuum Striker"
+  },
+  "version": "frequency-fingerprint-v2"
+}

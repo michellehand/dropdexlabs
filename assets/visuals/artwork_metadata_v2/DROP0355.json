@@ -1,0 +1,18 @@
+{
+  "signature": "f2d3fb818dada03acd510a1d4ce4e5aee5b1b4f112fe74d326c31807dc71104c",
+  "inputs": {
+    "power_score_abs": 47.105910679962605,
+    "production_score_abs": 51.28888820500291,
+    "build_score_abs": 37.426890639350546,
+    "tonality_score_abs": 52.96136726983062,
+    "style_score_abs": 55.93265053196005,
+    "aggression_score_abs": 59.8224569,
+    "sub_impact_ratio": 12.72202851,
+    "stereo_width_postdrop": 0.208907276,
+    "spectral_flatness_postdrop": 0.018546563,
+    "onset_density_postdrop": 4.8,
+    "harmonic_ratio_postdrop": 0.714365393,
+    "class": "Filth Monster"
+  },
+  "version": "frequency-fingerprint-v2"
+}

@@ -1,0 +1,18 @@
+{
+  "signature": "c6de8d2f3186729cb6654b93e93f07c6d28aa675c00527ba86ccfa468df4360b",
+  "inputs": {
+    "power_score_abs": 37.22034615212487,
+    "production_score_abs": 26.341209197895168,
+    "build_score_abs": 45.25844121145302,
+    "tonality_score_abs": 43.21699383737808,
+    "style_score_abs": 40.8749418314125,
+    "aggression_score_abs": 44.912791636,
+    "sub_impact_ratio": 1.338950096,
+    "stereo_width_postdrop": 0.002674582,
+    "spectral_flatness_postdrop": 0.001675376,
+    "onset_density_postdrop": 4.6,
+    "harmonic_ratio_postdrop": 0.628297135,
+    "class": "Impact Cannon"
+  },
+  "version": "frequency-fingerprint-v2"
+}

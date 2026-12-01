@@ -1,0 +1,18 @@
+{
+  "signature": "b117b585686484b0eca77cee1b82c31660a345f5e0a2f8176883943ff305dfb7",
+  "inputs": {
+    "power_score_abs": 35.7218480789185,
+    "production_score_abs": 38.84469330167799,
+    "build_score_abs": 25.283369627885463,
+    "tonality_score_abs": 38.699147976751945,
+    "style_score_abs": 47.897307217318755,
+    "aggression_score_abs": 48.553268977142864,
+    "sub_impact_ratio": 1.831127328,
+    "stereo_width_postdrop": 0.134386197,
+    "spectral_flatness_postdrop": 0.004919014,
+    "onset_density_postdrop": 6.8,
+    "harmonic_ratio_postdrop": 0.811142669,
+    "class": "Technical Weapon"
+  },
+  "version": "frequency-fingerprint-v2"
+}

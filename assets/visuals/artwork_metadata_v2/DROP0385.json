@@ -1,0 +1,18 @@
+{
+  "signature": "3ebc37c27c9f667b4a65fbaea0c9cd8f33558b9c41ae8385d4a0a202933f5237",
+  "inputs": {
+    "power_score_abs": 42.141637290347106,
+    "production_score_abs": 42.4622353624944,
+    "build_score_abs": 31.870372939639275,
+    "tonality_score_abs": 50.35540608764286,
+    "style_score_abs": 48.41328646316978,
+    "aggression_score_abs": 52.05069337228571,
+    "sub_impact_ratio": 2.409186298,
+    "stereo_width_postdrop": 0.306172282,
+    "spectral_flatness_postdrop": 0.006350005,
+    "onset_density_postdrop": 6.4,
+    "harmonic_ratio_postdrop": 0.748585303,
+    "class": "Cinematic"
+  },
+  "version": "frequency-fingerprint-v2"
+}
