@@ -3284,3 +3284,31 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan)!important;
 
 @media (min-width:701px) and (max-width:1100px){body.page-lab .nav,body.page-index .nav{gap:12px}body.page-lab .official-logo,body.page-index .official-logo{width:185px}}
 @media (min-width:701px) and (max-width:900px){body.page-lab .menu-toggle,body.page-index .menu-toggle{display:block;background:none;border:1px solid var(--line);color:var(--paper);padding:10px 13px;font:11px "DM Mono"}body.page-lab .nav,body.page-index .nav{display:none;position:absolute;left:0;right:0;top:87px;background:var(--bg);padding:22px 4%;flex-direction:column;align-items:stretch}body.page-lab .nav.open,body.page-index .nav.open{display:flex}}
+
+/* Homepage — Warehouse Hero */
+
+body.page-index .hero-warehouse {
+    position: relative;
+    overflow: hidden;
+    background: #101411;
+}
+
+body.page-index .hero-warehouse-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+}
+
+body.page-index .hero-warehouse::before {
+    display: none;
+}
+
+body.page-index .hero-warehouse .visual-top,
+body.page-index .hero-warehouse .visual-caption {
+    z-index: 2;
+    color: #e9e8dc;
+    text-shadow: 0 1px 6px #000;
+}
