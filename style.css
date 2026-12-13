@@ -5,6 +5,34 @@
 @import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap");
 
 
+.dd-launch-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  padding: 0.65rem 1rem;
+  background: #7cff2b;
+  color: #0a0a0a;
+  font: 500 0.9rem/1.4 "DM Sans", system-ui, sans-serif;
+  text-align: center;
+}
+
+.dd-launch-banner a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.dd-launch-banner a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 /* ===== home-redesign.css ===== */
 :is(body.page-index,body.page-lab) { --bg:#101411;--panel:#1b211b;--paper:#e9e8dc;--muted:#a5aa9f;--line:#414a40;--acid:#c5f05d;--dark:#121810 }
 
