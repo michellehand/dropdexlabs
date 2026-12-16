@@ -65,8 +65,6 @@
   display: inline;
 }
 
-.dd-launch-banner:hover .dd-launch-track,
-.dd-launch-banner:focus-within .dd-launch-track,
 .dd-launch-pause:checked ~ .dd-launch-window .dd-launch-track {
   animation-play-state: paused;
 }
