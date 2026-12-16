@@ -1,0 +1,99 @@
+.dd-launch-banner {
+  --dd-launch-message-width: max(18rem, 36vw);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .55rem .75rem;
+  background: var(--signal-green, #7cff2b);
+  color: #0a0a0a;
+  font: 500 .9rem/1.4 "DM Sans", system-ui, sans-serif;
+}
+
+.dd-launch-window {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.dd-launch-track {
+  display: inline-flex;
+  animation: dd-launch-scroll 12s linear infinite;
+}
+
+.dd-launch-track > span {
+  flex: 0 0 var(--dd-launch-message-width);
+  padding-inline: .375rem;
+  white-space: nowrap;
+}
+
+.dd-launch-banner > a {
+  flex: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.dd-launch-pause, .dd-launch-control-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dd-launch-control {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.75rem;
+  min-height: 1.75rem;
+  border: 1px solid currentColor;
+  cursor: pointer;
+}
+
+.dd-launch-play-icon,
+.dd-launch-pause:checked ~ .dd-launch-control .dd-launch-pause-icon {
+  display: none;
+}
+
+.dd-launch-pause:checked ~ .dd-launch-control .dd-launch-play-icon {
+  display: inline;
+}
+
+.dd-launch-banner:hover .dd-launch-track,
+.dd-launch-banner:focus-within .dd-launch-track,
+.dd-launch-pause:checked ~ .dd-launch-window .dd-launch-track {
+  animation-play-state: paused;
+}
+
+.dd-launch-banner > a:focus-visible,
+.dd-launch-pause:focus-visible ~ .dd-launch-control {
+  outline: 2px solid #0a0a0a;
+  outline-offset: 2px;
+}
+
+@keyframes dd-launch-scroll {
+  to { transform: translateX(calc(-1 * var(--dd-launch-message-width))); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-launch-track {
+    display: block;
+    animation: none;
+  }
+
+  .dd-launch-track > span {
+    white-space: normal;
+  }
+
+  .dd-launch-track > [aria-hidden],
+  .dd-launch-pause,
+  .dd-launch-control {
+    display: none;
+  }
+}
