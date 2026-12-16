@@ -28,7 +28,7 @@
     gtag('config', 'G-ZXBHQZ4CBF');
   </script>
 <!-- Open Graph -->
-<meta property="og:title" content="DropDex — Sound Leaves Evidence.">
+<meta property="og:title" content="DropDex — The Show Ends. The Drop Doesn't.">
 <meta property="og:description" content="Every drop has a fingerprint. Every score tells a story. Explore the science behind music's most powerful moments.">
 <meta property="og:image" content="https://dropdexlabs.com/assets/photos/DropDex_cards_in_warehouse.jpeg">
 <meta property="og:url" content="https://dropdexlabs.com/">
@@ -86,9 +86,8 @@
             THE SCIENCE OF THE DROP
           </p>
 <h1 id="hero-title">
-            SOUND<br/>
-            LEAVES<br/>
-<em>EVIDENCE.</em>
+            The Show Ends.<br/>
+            <em>The Drop Doesn't.</em>
 </h1>
 <p class="hero-deck">
             The moments that shake a room deserve more than a memory.
@@ -124,7 +123,7 @@
 
     <div class="visual-caption">
         <span>DROPDEX LABS</span>
-        <span>SOUND LEAVES EVIDENCE</span>
+        <span>BASS DROP ANALYSIS</span>
     </div>
 
 </div><!-- End hero-visual -->
@@ -132,18 +131,6 @@
 </div><!-- End hero-main -->
 
 </section><!-- End hero -->
-<!-- ========================================
-         ARCHIVE PRINCIPLES TICKER
-    ========================================= -->
-<section aria-label="Archive principles" class="ticker">
-<div>
-        ISOLATE THE DROP <b>✳</b>
-        MEASURE THE IMPACT <b>✳</b>
-        DOCUMENT THE EVIDENCE <b>✳</b>
-        CHALLENGE THE RANKINGS <b>✳</b>
-        ISOLATE THE DROP <b>✳</b>
-</div>
-</section>
 <!-- ========================================
          02 / FEATURED ARCHIVE SPECIMENS
     ========================================= -->
@@ -212,9 +199,9 @@
 <p>
           A few seconds of sound can change an entire room.
           We investigate why — tracking power, production,
-          build and tonality through a repeatable scoring system.
+          build, tonality, and style through a repeatable scoring system.
         </p>
-<!-- Four Core Metrics -->
+<!-- Five Core Metrics -->
 <div class="metric-list">
 <div>
 <span>01</span>
@@ -236,10 +223,27 @@
             TONALITY
             <small>THE FEELING</small>
 </div>
+<div>
+<span>05</span>
+            STYLE
+            <small>THE IDENTITY</small>
 </div>
-<a class="button button-outline" href="classification.html">
-          EXPLORE THE SYSTEM ↗
+</div>
+<a class="button button-outline" href="model.html">
+          EXPLORE THE METHODOLOGY ↗
         </a>
+</div>
+</section>
+<!-- ========================================
+         ARCHIVE PRINCIPLES TICKER
+    ========================================= -->
+<section aria-label="Archive principles" class="ticker">
+<div>
+        ISOLATE THE DROP <b>✳</b>
+        MEASURE THE IMPACT <b>✳</b>
+        DOCUMENT THE EVIDENCE <b>✳</b>
+        CHALLENGE THE RANKINGS <b>✳</b>
+        ISOLATE THE DROP <b>✳</b>
 </div>
 </section>
 <!-- ========================================
@@ -391,6 +395,7 @@
         // Select top three ranked drops
         const featured = [...data]
           .filter(d =>
+            d.dropdex_id && Number(d.dropdex_rank_global) > 0 &&
             Number.isFinite(Number(d.dropdex_rank_global))
           )
           .sort(
@@ -402,8 +407,8 @@
 
         // Render featured specimens
         document.getElementById('specimen-grid').innerHTML =
-          featured.map((d, i) => `
-            <article class="specimen">
+          featured.map(d => `
+            <a class="specimen specimen-link" href="drop.html?id=${encodeURIComponent(d.dropdex_id)}">
 
               <div class="specimen-top">
                 <span>
@@ -451,7 +456,7 @@
 
               </div>
 
-            </article>
+            </a>
           `).join('');
       })
 

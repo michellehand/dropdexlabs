@@ -34,7 +34,7 @@
 }
 
 /* ===== home-redesign.css ===== */
-:is(body.page-index,body.page-lab) { --bg:#101411;--panel:#1b211b;--paper:#e9e8dc;--muted:#a5aa9f;--line:#414a40;--acid:#c5f05d;--dark:#121810 }
+:is(body.page-index,body.page-lab) { --bg:#101411;--panel:#1b211b;--paper:#e9e8dc;--muted:#a5aa9f;--line:#414a40;--acid:var(--signal-green);--dark:#121810 }
 
 * { box-sizing:border-box }
 
@@ -177,7 +177,7 @@ html { scroll-behavior:smooth }
 
 :where(:is(body.page-index,body.page-lab)) .specimen-index { position:absolute;top:16px;left:22px;font:700 56px "Barlow Condensed";color:#e8e8dd33 }
 
-:where(:is(body.page-index,body.page-lab)) .specimen-glyph { position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:170px "DM Sans";color:var(--acid);text-shadow:0 0 60px #c5f05d55 }
+:where(:is(body.page-index,body.page-lab)) .specimen-glyph { position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:170px "DM Sans";color:var(--acid);text-shadow:0 0 60px #7cff2b55 }
 
 :where(:is(body.page-index,body.page-lab)) .specimen:nth-child(2) .specimen-glyph { color:#7cd4cb }
 
@@ -434,7 +434,7 @@ html { scroll-behavior:smooth }
 
 
 /* ===== archive-redesign.css ===== */
-body.page-archive { --bg:#101411;--panel:#1b211b;--paper:#e9e8dc;--muted:#a5aa9f;--line:#414a40;--acid:#c5f05d;--cyan:#76d6d4;--dark:#121810 }
+body.page-archive { --bg:#101411;--panel:#1b211b;--paper:#e9e8dc;--muted:#a5aa9f;--line:#414a40;--acid:var(--signal-green);--cyan:#76d6d4;--dark:#121810 }
 
 * { box-sizing:border-box }
 
@@ -545,7 +545,7 @@ body.page-archive { margin:0;background:var(--bg);color:var(--paper);font-family
 
 :where(body.page-archive) .hero-mini span { font:9px "DM Mono";color:var(--muted) }
 
-:where(body.page-archive) .hero-gridmark { position:absolute;bottom:-90px;right:-10px;font-size:270px;color:#c5f05d0a }
+:where(body.page-archive) .hero-gridmark { position:absolute;bottom:-90px;right:-10px;font-size:270px;color:#7cff2b0a }
 
 :where(body.page-archive) .hero-foot { padding:20px 0 }
 
@@ -812,7 +812,7 @@ body.page-archive { margin:0;background:var(--bg);color:var(--paper);font-family
 
 
 /* ===== investigation-redesign.css ===== */
-body.page-investigation { --bg:#101411;--panel:#1b211b;--paper:#e9e8dc;--muted:#a5aa9f;--line:#414a40;--acid:#c5f05d;--cyan:#73d4d1;--dark:#121810 }
+body.page-investigation { --bg:#101411;--panel:#1b211b;--paper:#e9e8dc;--muted:#a5aa9f;--line:#414a40;--acid:var(--signal-green);--cyan:#73d4d1;--dark:#121810 }
 
 * { box-sizing:border-box }
 
@@ -902,9 +902,9 @@ body.page-investigation { margin:0;background:var(--bg);color:var(--paper);font-
 
 :where(body.page-investigation) .art-bottom { bottom:25px }
 
-:where(body.page-investigation) .art-ring { position:absolute;width:74%;aspect-ratio:1;border:1px solid #c5f05d36;border-radius:50%;left:13%;top:16%;box-shadow:0 0 0 30px #c5f05d08,0 0 0 80px #c5f05d05 }
+:where(body.page-investigation) .art-ring { position:absolute;width:74%;aspect-ratio:1;border:1px solid #7cff2b36;border-radius:50%;left:13%;top:16%;box-shadow:0 0 0 30px #7cff2b08,0 0 0 80px #7cff2b05 }
 
-:where(body.page-investigation) .wave { position:absolute;inset:32% 7%;height:34%;display:flex;align-items:center;gap:2px;filter:drop-shadow(0 0 10px #c5f05d44) }
+:where(body.page-investigation) .wave { position:absolute;inset:32% 7%;height:34%;display:flex;align-items:center;gap:2px;filter:drop-shadow(0 0 10px #7cff2b44) }
 
 :where(body.page-investigation) .wave i { flex:1;max-width:5px;background:var(--acid) }
 
@@ -954,7 +954,7 @@ body.page-investigation { margin:0;background:var(--bg);color:var(--paper);font-
 
 :where(body.page-investigation) .mission-main>p:last-child { font-size:19px;line-height:1.6;color:#c7d1c2;max-width:690px }
 
-:where(body.page-investigation) .mission-seal { position:absolute;right:-40px;bottom:-150px;font-size:520px;line-height:1;color:#c5f05d0b }
+:where(body.page-investigation) .mission-seal { position:absolute;right:-40px;bottom:-150px;font-size:520px;line-height:1;color:#7cff2b0b }
 
 :where(body.page-investigation) .why h2 { margin-bottom:60px }
 
@@ -1137,7 +1137,7 @@ body.page-artists,
 body.page-arena,
 body.page-artist,
 body.page-model,
-body.page-metrics { --bg:#101510;--panel:#1b251d;--paper:#e8e9dd;--muted:#a5b3a5;--line:#3b4b40;--acid:#c5f05d;--cyan:#73d4d1;--dark:#101610 }
+body.page-metrics { --bg:#101510;--panel:#1b251d;--paper:#e8e9dd;--muted:#a5b3a5;--line:#3b4b40;--acid:var(--signal-green);--cyan:#73d4d1;--dark:#101610 }
 
 * { box-sizing:border-box }
 
@@ -3186,8 +3186,25 @@ body.page-metrics { margin:0;background:var(--bg);color:var(--paper);font:15px/1
 /* DROPDEX / BALANCED NEON — edition 001
    Green = identity; cyan = measurement/interaction; pink = arena/rarity.
    This is a non-destructive design layer over the original editorial page styles. */
-:root { --acid:#baff59; --cyan:#00e5ff; --pink:#ff3d9a; --neon-green:#baff59; --neon-cyan:#00e5ff; --neon-pink:#ff3d9a; }
+:root { --signal-green:#7cff2b; --acid:var(--signal-green); --cyan:#00e5ff; --pink:#ff3d9a; --neon-green:var(--signal-green); --neon-cyan:#00e5ff; --neon-pink:#ff3d9a; }
 ::selection{background:var(--cyan);color:#071310}
+
+.page-index #hero-title {
+  font-size: clamp(54px, 6.6vw, 108px);
+  line-height: .9;
+}
+
+.page-index .specimen-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .page-index #hero-title {
+    font-size: clamp(36px, 9vw, 70px);
+  }
+}
 :focus-visible{outline:2px solid var(--cyan)!important;outline-offset:4px}
 .nav a:hover,.footer a:hover,.text-link:hover,.under-link:hover,.archive-subnav a:hover{color:var(--cyan)!important}
 .nav a.active,.archive-subnav a.active{color:var(--acid)}
