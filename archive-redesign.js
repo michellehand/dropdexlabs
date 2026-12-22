@@ -37,4 +37,20 @@ function appendPage(){const slice=filtered.slice(shown,shown+PAGE);const frag=do
 function refresh(){const q=search.value.trim().toLowerCase();filtered=archive.filter(d=>(!q||[d.artist,d.track,d.dropdex_id].some(x=>String(x??'').toLowerCase().includes(q)))&&(!rarity.value||d.rarity===rarity.value)&&(!klass.value||d.drop_class===klass.value));const field=sort.value;filtered.sort((a,b)=>{const x=Number(a[field]),y=Number(b[field]);const xv=a[field]!==null&&a[field]!==undefined&&a[field]!==''&&Number.isFinite(x),yv=b[field]!==null&&b[field]!==undefined&&b[field]!==''&&Number.isFinite(y);if(!xv)return yv?1:0;if(!yv)return -1;return field.includes('rank')?x-y:y-x});shown=0;grid.replaceChildren();count.textContent=filtered.length+' OF '+archive.length+' RECORDS';if(!filtered.length){grid.append(node('div','empty','NO RECORDS MATCH YOUR FILTERS.'));more.hidden=true;return}appendPage()}
 function populate(select,vals){[...new Set(vals.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b))).forEach(v=>{const opt=document.createElement('option');opt.value=v;opt.textContent=String(v).toUpperCase();select.append(opt)})}
 more.addEventListener('click',appendPage);[search,rarity,klass,sort].forEach(el=>el.addEventListener(el===search?'input':'change',refresh));$('reset-filters').addEventListener('click',()=>{search.value='';rarity.value='';klass.value='';sort.value='dropdex_rank_global';refresh()});
+// Record search outcome only. Queries can contain private information.
+search.addEventListener('change', () => {
+  if (!search.value.trim() || !archive.length) return;
+  window.trackDropDex?.('archive_search', {
+    search_outcome: filtered.length ? 'matches' : 'no_matches',
+    result_count: filtered.length
+  });
+});
+for (const field of [rarity, klass, sort]) {
+  field.addEventListener('change', () => {
+    window.trackDropDex?.('archive_filter', {
+      archive_filter: field.id + ': ' + (field.value || 'all'),
+      result_count: filtered.length
+    });
+  });
+}
 fetch('data/archive.json').then(r=>{if(!r.ok)throw Error('Archive data unavailable');return r.json()}).then(data=>{if(!Array.isArray(data))throw Error('Unexpected archive format');archive=data;$('hero-count').textContent=archive.length.toLocaleString();$('hero-artists').textContent=new Set(archive.map(d=>d.artist).filter(Boolean)).size;$('hero-tracks').textContent=new Set(archive.map(d=>String(d.artist??'')+'|'+String(d.track??''))).size;populate(rarity,archive.map(d=>d.rarity));populate(klass,archive.map(d=>d.drop_class));refresh()}).catch(err=>{count.textContent='ARCHIVE UNAVAILABLE';grid.replaceChildren(node('div','empty','COULD NOT LOAD data/archive.json. PREVIEW USING A LOCAL WEB SERVER OR CHECK YOUR GITHUB FILE PATH.'));console.error(err)});
