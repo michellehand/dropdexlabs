@@ -133,6 +133,15 @@
   }, 8000);
 
   // Use an in-page target so opening the form is not counted as a shop click.
+  document.querySelectorAll('[data-pack-alerts]').forEach(link => {
+    link.href = '#pack-alerts';
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openSignup('series_1');
+    });
+  });
   if (bannerLink) {
     bannerLink.href = '#pack-alerts';
     bannerLink.setAttribute('aria-haspopup', 'dialog');

@@ -24,6 +24,43 @@
 <meta property="og:url" content="https://dropdexlabs.com/">
 <meta property="og:type" content="website">
 <script defer src="navigation.js"></script>
+<style>
+.page-index .pack {
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;
+  background:#0c100e;border-block:1px solid var(--line);
+}
+.pack-copy h2 {margin:0;font-size:clamp(42px,6.65vw,126px);line-height:.9}
+.pack-copy p:not(.eyebrow) {max-width:46ch;color:#c7cec4;line-height:1.6;margin:1.25em 0 0}
+.pack-actions {display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:32px}
+.pack-actions time {font:12px/1.5 "DM Mono",monospace;letter-spacing:.05em}
+.pack-preview {margin:0 auto;width:100%;max-width:720px;text-align:center}
+.pack-stage {
+  display:grid;place-items:center;padding:5% 0 6%;
+  background:radial-gradient(ellipse closest-side,#7cff2b33,transparent),
+    repeating-radial-gradient(circle,transparent 0 37px,#7cff2b18 38px,transparent 39px);
+
+}
+.pack-stage a {width:min(62%,340px);transform:rotate(5deg);box-shadow:0 14px 30px #0009;border-radius:4%}
+.pack-stage img {display:block;width:100%;border-radius:inherit;aspect-ratio:5/7;object-fit:contain}
+.pack-preview figcaption {margin-top:14px;font:12px "DM Mono",monospace;color:var(--paper)}
+.pack-preview .under-link {font-size:12px}
+.pack-facts {display:flex;gap:clamp(20px,3vw,48px);margin:26px 0 0;padding-block:18px;border-block:1px solid var(--line)}
+.pack-facts div {display:flex;flex-direction:column-reverse}
+.pack-facts dt {font:11px "DM Mono",monospace;color:var(--muted);text-transform:uppercase}
+.pack-facts dd {margin:0 0 4px;font:700 36px/1 "Barlow Condensed",sans-serif;color:var(--acid)}
+.pack a:focus-visible {outline:2px solid var(--acid);outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+  .pack-stage a {transition:transform .32s ease}
+  .pack-stage a:is(:hover,:focus-visible) {transform:rotate(0) scale(1.04)}
+}
+@media(max-width:800px){
+  .page-index .pack {grid-template-columns:1fr;gap:32px;padding-block:56px}
+  .pack-preview {max-width:520px}
+  .pack-copy h2 {font-size:min(13vw,88px)}
+  .pack-actions {gap:15px}
+  .pack-actions .button {gap:16px;padding-inline:15px}
+}
+</style>
 </head>
 <body class="page-index">
 <aside class="dd-launch-banner" aria-label="DropDex shop launch">
@@ -182,12 +219,37 @@
         </span>
 </div>
 </section>
+<section class="section pack" id="series-1" aria-labelledby="pack-title">
+  <div class="pack-copy">
+    <p class="eyebrow">02 / THE COLLECTION &nbsp; — &nbsp; SERIES 1</p>
+    <h2 id="pack-title">Pocket<br> <em>the drop.</em></h2>
+    <p>Each Series 1 trading card captures a real bass drop. Scan its QR code to explore the audio behind the scores, then battle another drop in the Arena.</p>
+    <dl class="pack-facts">
+      <div><dt>Cards / pack</dt><dd>8</dd></div>
+      <div><dt>Designs</dt><dd>20</dd></div>
+      <div><dt>Mythic odds</dt><dd>1 in 10</dd></div>
+    </dl>
+    <p>Every pack includes 3 Commons, 2 Rares, 1 Epic and 1 Elite. The eighth card can be any rarity, including Mythic.</p>
+    <div class="pack-actions">
+      <a class="button button-accent" href="https://shop.dropdexlabs.com/" data-pack-alerts>GET PACK ALERTS <span aria-hidden="true">↗</span></a>
+      <time datetime="2027-01-20">PACKS DROP<br>JAN 20, 2027</time>
+    </div>
+  </div>
+  <figure class="pack-preview">
+    <div class="pack-stage">
+      <a href="drop.html?id=DROP0236">
+        <img loading="lazy" src="assets/cards/DROP0236_Mind_&amp;_Body.png" alt="View Zingara’s Mind &amp; Body card in the Archive">
+      </a>
+    </div>
+    <figcaption><a class="under-link" href="drop.html?id=DROP0236">ZINGARA — MIND &amp; BODY · COMMON ↗</a></figcaption>
+  </figure>
+</section>
 <!-- ========================================
          03 / METHODOLOGY
     ========================================= -->
 <section class="manifesto">
 <div class="manifesto-side">
-<span>02 / METHODOLOGY</span>
+<span>03 / METHODOLOGY</span>
 
 <span>RESEARCH IN PROGRESS</span>
 </div>
@@ -254,7 +316,7 @@
     ========================================= -->
 <section class="arena-section">
 <div class="arena-label">
-        03 / THE ARENA
+        04 / THE ARENA
       </div>
 <div class="arena-copy">
 <p class="eyebrow">
