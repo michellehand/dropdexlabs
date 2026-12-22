@@ -33,6 +33,7 @@
 <meta property="og:image" content="https://dropdexlabs.com/assets/photos/DropDex_cards_in_warehouse.jpeg">
 <meta property="og:url" content="https://dropdexlabs.com/">
 <meta property="og:type" content="website">
+<script defer src="navigation.js"></script>
 </head>
 <body class="page-index">
 <aside class="dd-launch-banner" aria-label="DropDex shop launch">
@@ -70,10 +71,8 @@
 <a aria-label="DropDex home" class="wordmark logo-link" href="index.html">
 <img alt="DropDex" class="official-logo" src="assets/logos/dropdex-logo.png"/>
 </a>
-<button aria-expanded="false" aria-label="Toggle navigation" class="menu-toggle" type="button">
-      MENU <span>+</span>
-</button>
-<nav aria-label="Main navigation" class="nav">
+<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">MENU +</button>
+<nav id="main-nav" aria-label="Main navigation" class="nav">
 <a href="investigation.html">THE INVESTIGATION</a>
 <a href="archive.html">ARCHIVE</a>
 <a href="classification.html">CLASSIFICATION</a>
@@ -199,7 +198,7 @@
 <section class="manifesto">
 <div class="manifesto-side">
 <span>02 / METHODOLOGY</span>
-<div class="asterisk">✳</div>
+
 <span>RESEARCH IN PROGRESS</span>
 </div>
 <div class="manifesto-content">
@@ -253,11 +252,11 @@
     ========================================= -->
 <section aria-label="Archive principles" class="ticker">
 <div>
-        ISOLATE THE DROP <b>✳</b>
-        MEASURE THE IMPACT <b>✳</b>
-        DOCUMENT THE EVIDENCE <b>✳</b>
-        CHALLENGE THE RANKINGS <b>✳</b>
-        ISOLATE THE DROP <b>✳</b>
+        ISOLATE THE DROP <b class="ticker-dot" aria-hidden="true"></b>
+        MEASURE THE IMPACT <b class="ticker-dot" aria-hidden="true"></b>
+        DOCUMENT THE EVIDENCE <b class="ticker-dot" aria-hidden="true"></b>
+        CHALLENGE THE RANKINGS <b class="ticker-dot" aria-hidden="true"></b>
+        ISOLATE THE DROP <b class="ticker-dot" aria-hidden="true"></b>
 </div>
 </section>
 <!-- ========================================
@@ -345,17 +344,7 @@
        JAVASCRIPT / MOBILE NAVIGATION
   ========================================= -->
 <script>
-    const toggle = document.querySelector('.menu-toggle');
-    const nav = document.querySelector('.nav');
 
-    toggle.addEventListener('click', () => {
-      const open = nav.classList.toggle('open');
-
-      toggle.setAttribute(
-        'aria-expanded',
-        String(open)
-      );
-    });
 
 
     // ========================================

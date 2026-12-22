@@ -189,7 +189,6 @@ html { scroll-behavior:smooth }
 
 :where(:is(body.page-index,body.page-lab)) .manifesto-side { display:flex;flex-direction:column;justify-content:space-between;font:10px "DM Mono";color:#b0bca9 }
 
-:where(:is(body.page-index,body.page-lab)) .asterisk { font-size:95px;color:var(--acid) }
 
 :where(:is(body.page-index,body.page-lab)) .manifesto-content { padding:0 4% 0 0 }
 
@@ -327,7 +326,6 @@ html { scroll-behavior:smooth }
 
 :where(:is(body.page-index,body.page-lab)) .manifesto-side { flex-direction:row;align-items:center;margin-bottom:35px }
 
-:where(:is(body.page-index,body.page-lab)) .asterisk { font-size:38px }
 
 :where(:is(body.page-index,body.page-lab)) .manifesto-content { padding:0 }
 
@@ -519,7 +517,6 @@ body.page-archive { margin:0;background:var(--bg);color:var(--paper);font-family
 
 :where(body.page-archive) .hero-mini span { font:9px "DM Mono";color:var(--muted) }
 
-:where(body.page-archive) .hero-gridmark { position:absolute;bottom:-90px;right:-10px;font-size:270px;color:#7cff2b0a }
 
 :where(body.page-archive) .hero-foot { padding:20px 0 }
 
@@ -928,7 +925,6 @@ body.page-investigation { margin:0;background:var(--bg);color:var(--paper);font-
 
 :where(body.page-investigation) .mission-main>p:last-child { font-size:19px;line-height:1.6;color:#c7d1c2;max-width:690px }
 
-:where(body.page-investigation) .mission-seal { position:absolute;right:-40px;bottom:-150px;font-size:520px;line-height:1;color:#7cff2b0b }
 
 :where(body.page-investigation) .why h2 { margin-bottom:60px }
 
@@ -3330,4 +3326,48 @@ body.page-index .hero-warehouse .visual-caption {
     z-index: 2;
     color: #e9e8dc;
     text-shadow: 0 1px 6px #000;
+}
+.ticker-dot::before {
+  content: "";
+  display: inline-block;
+  width: .27em;
+  height: .27em;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+}
+
+@media (max-width: 1100px) {
+  body .site-header .menu-toggle {
+    display: block;
+    padding: 12px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--paper);
+    font: 12px "DM Mono", monospace;
+    cursor: pointer;
+  }
+
+  body .site-header .nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 12px 4%;
+    max-height: 70dvh;
+    overflow-y: auto;
+    background: #151f18;
+  }
+
+  body .site-header .nav.open { display: flex; }
+
+  body .site-header .nav a {
+    font-size: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  body .site-header .nav .nav-shop { text-align: center; }
 }

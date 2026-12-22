@@ -21,6 +21,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://dropdexlabs.com/investigation.html">
 
+<script defer src="navigation.js"></script>
 </head>
 
 <body class="page-investigation">
@@ -46,9 +47,8 @@
     <div class="topline"><span>INDEPENDENT AUDIO RESEARCH / EST. 2026</span><span class="live"><i></i> EDITION 001 /
             ARCHIVE ACTIVE</span></div>
     <header class="site-header"><a class="logo-link" href="index.html" aria-label="DropDex home"><img
-                src="assets/logos/dropdex-logo.png" alt="DropDex" /></a><button class="menu-toggle"
-            aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav">MENU +</button>
-        <nav class="nav" id="main-nav" aria-label="Main navigation"><a href="index.html">HOME</a><a
+                src="assets/logos/dropdex-logo.png" alt="DropDex" /></a><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">MENU +</button>
+        <nav id="main-nav" class="nav" aria-label="Main navigation"><a href="index.html">HOME</a><a
                 href="investigation.html" aria-current="page">THE INVESTIGATION</a><a href="archive.html">ARCHIVE</a><a
                 href="classification.html">CLASSIFICATION</a><a href="arena.html">ARENA</a><a href="frequency-lab.html">FREQUENCY LAB</a><a class="nav-shop"
                 href="https://shop.dropdexlabs.com/">SHOP ↗</a></nav>
@@ -82,8 +82,8 @@
             </div>
         </section>
         <div class="ticker">
-            <div>FEEL THE DROP <b>✳</b> QUESTION THE IMPACT <b>✳</b> FOLLOW THE EVIDENCE <b>✳</b> FEEL THE DROP <b>✳</b>
-                QUESTION THE IMPACT <b>✳</b> FOLLOW THE EVIDENCE <b>✳</b></div>
+            <div>FEEL THE DROP <b class="ticker-dot" aria-hidden="true"></b> QUESTION THE IMPACT <b class="ticker-dot" aria-hidden="true"></b> FOLLOW THE EVIDENCE <b class="ticker-dot" aria-hidden="true"></b> FEEL THE DROP <b class="ticker-dot" aria-hidden="true"></b>
+                QUESTION THE IMPACT <b class="ticker-dot" aria-hidden="true"></b> FOLLOW THE EVIDENCE <b class="ticker-dot" aria-hidden="true"></b></div>
         </div>
         <section class="section founder" id="founder">
             <div class="section-marker">01 / THE PERSON BEHIND THE ARCHIVE</div>
@@ -122,7 +122,6 @@
                 <p>To turn fleeting moments of sound into something we can investigate, compare, preserve, and collect —
                     without losing the feeling that made them matter in the first place.</p>
             </div>
-            <div class="mission-seal" aria-hidden="true">✳</div>
         </section>
         <section class="section why">
             <div class="section-marker">03 / THE WHY</div>
@@ -215,7 +214,7 @@
                     rel="noopener noreferrer">DISCORD ↗</a><a href="submit-evidence.html">SUBMIT EVIDENCE ↗</a></div>
         </div>
     </footer>
-    <script>const t = document.querySelector('.menu-toggle'), n = document.querySelector('.nav'); t.addEventListener('click', () => { let open = n.classList.toggle('open'); t.setAttribute('aria-expanded', String(open)); t.textContent = open ? 'CLOSE −' : 'MENU +' }); const w = document.querySelector('#wave'); for (let i = 0; i < 99; i++) { let x = i / 98, e = .08 + .78 * Math.exp(-Math.pow((x - .55) / .18, 2)) + .19 * Math.exp(-Math.pow((x - .2) / .1, 2)); let b = document.createElement('i'); b.style.height = Math.max(3, Math.min(95, e * (20 + 80 * Math.abs(Math.sin(i * 1.67) * Math.cos(i * .43))))) + '%'; w.appendChild(b) }</script>
+    <script>const w = document.querySelector('#wave'); for (let i = 0; i < 99; i++) { let x = i / 98, e = .08 + .78 * Math.exp(-Math.pow((x - .55) / .18, 2)) + .19 * Math.exp(-Math.pow((x - .2) / .1, 2)); let b = document.createElement('i'); b.style.height = Math.max(3, Math.min(95, e * (20 + 80 * Math.abs(Math.sin(i * 1.67) * Math.cos(i * .43))))) + '%'; w.appendChild(b) }</script>
 </body>
 
 </html>
