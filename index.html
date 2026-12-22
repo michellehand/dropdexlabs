@@ -40,19 +40,39 @@
     repeating-radial-gradient(circle,transparent 0 37px,#7cff2b18 38px,transparent 39px);
 
 }
-.pack-stage a {width:min(62%,340px);transform:rotate(5deg);box-shadow:0 14px 30px #0009;border-radius:4%}
-.pack-stage img {display:block;width:100%;border-radius:inherit;aspect-ratio:5/7;object-fit:contain}
-.pack-preview figcaption {margin-top:14px;font:12px "DM Mono",monospace;color:var(--paper)}
+.pack-card {position:relative;width:min(80%,330px);box-shadow:0 14px 30px #0009;border-radius:4%}
+.pack-card img {display:block;width:100%;border-radius:inherit;aspect-ratio:1498/2098}
+.pack-preview figcaption {margin-top:12px;font:12px "DM Mono",monospace;color:var(--paper)}
 .pack-preview .under-link {font-size:12px}
+.pack-guide {max-width:490px;margin:auto}
+.pack-guide .pack-stage {padding:16px 0}
+.pack-hint {margin:0;color:var(--muted);font:11px/1.5 "DM Mono",monospace;letter-spacing:.06em}
+.pack-guide button {cursor:pointer;background:transparent;border:0;padding:0;color:var(--acid);width:44px;height:44px}
+.pack-guide button:focus-visible {outline:2px solid var(--paper);outline-offset:1px}
+.pack-guide .pack-pin {position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:grid;place-items:center}
+.pack-pin::before {content:"";width:12px;height:12px;border-radius:50%;background:var(--acid);border:3px solid #0b100c;box-shadow:0 0 0 1px var(--acid)}
+.pack-pin[aria-pressed="true"]::before {background:white;box-shadow:0 0 0 3px var(--acid),0 0 8px var(--acid)}
+.pack-readout:not([hidden]) {display:grid;grid-template-columns:44px 1fr 44px;align-items:center;border-block:1px solid var(--line);padding:10px 0;margin-top:20px}
+.pack-readout button {font-size:22px}
+.pack-readout button:hover {color:white}
+.pack-readout h3 {margin:0;font:700 23px/1.15 "Barlow Condensed",sans-serif;letter-spacing:.01em;text-transform:uppercase;color:var(--acid)}
+.pack-readout small {font:11px "DM Mono",monospace;color:var(--muted);display:block;margin-bottom:4px}
+.pack-readout p {margin:7px 0 0;font:15px/1.4 "DM Sans",sans-serif;color:var(--paper);min-height:4.2em}
+.pack-links {display:flex;justify-content:space-evenly;gap:16px;flex-wrap:wrap;margin-top:22px}
+@media(prefers-reduced-motion:no-preference){
+  .pack-pin[aria-pressed="false"]::after {content:"";position:absolute;width:20px;height:20px;border-radius:50%;border:1px solid var(--acid);animation:pack-pulse 2.8s ease-out infinite}
+  @keyframes pack-pulse {0% {transform:scale(.9);opacity:.9} 70%,100% {transform:scale(1.65);opacity:0}}
+}
+@media(max-width:480px){
+  .pack-card {width:min(86%,300px)}
+  .pack-readout p {min-height:5.6em;font-size:14px}
+  .pack-links .under-link {font-size:11px}
+}
 .pack-facts {display:flex;gap:clamp(20px,3vw,48px);margin:26px 0 0;padding-block:18px;border-block:1px solid var(--line)}
 .pack-facts div {display:flex;flex-direction:column-reverse}
 .pack-facts dt {font:11px "DM Mono",monospace;color:var(--muted);text-transform:uppercase}
 .pack-facts dd {margin:0 0 4px;font:700 36px/1 "Barlow Condensed",sans-serif;color:var(--acid)}
 .pack a:focus-visible {outline:2px solid var(--acid);outline-offset:4px}
-@media(prefers-reduced-motion:no-preference){
-  .pack-stage a {transition:transform .32s ease}
-  .pack-stage a:is(:hover,:focus-visible) {transform:rotate(0) scale(1.04)}
-}
 @media(max-width:800px){
   .page-index .pack {grid-template-columns:1fr;gap:32px;padding-block:56px}
   .pack-preview {max-width:520px}
@@ -235,14 +255,81 @@
       <time datetime="2027-01-20">PACKS DROP<br>JAN 20, 2027</time>
     </div>
   </div>
-  <figure class="pack-preview">
+  <figure class="pack-preview pack-guide">
+    <p class="pack-hint" hidden>ANATOMY OF A DROP · SELECT A GREEN DOT</p>
     <div class="pack-stage">
-      <a href="drop.html?id=DROP0236">
-        <img loading="lazy" src="assets/cards/DROP0236_Mind_&amp;_Body.png" alt="View Zingara’s Mind &amp; Body card in the Archive">
-      </a>
+      <div class="pack-card">
+        <a href="drop.html?id=DROP0236" aria-label="Open Mind &amp; Body in the Archive">
+          <img loading="lazy" src="assets/cards/DROP0236_Mind_&amp;_Body.png" alt="Zingara’s Mind &amp; Body trading card, DROP0236">
+        </a>
+      </div>
     </div>
-    <figcaption><a class="under-link" href="drop.html?id=DROP0236">ZINGARA — MIND &amp; BODY · COMMON ↗</a></figcaption>
+    <figcaption>
+      <a class="under-link" href="drop.html?id=DROP0236">ZINGARA — MIND &amp; BODY · COMMON ↗</a>
+      <div class="pack-readout" hidden>
+        <button type="button" aria-label="Previous card detail">←</button>
+        <div id="pack-detail" aria-live="polite" aria-atomic="true">
+          <small></small>
+          <h3></h3>
+          <p></p>
+        </div>
+        <button type="button" aria-label="Next card detail">→</button>
+      </div>
+      <div class="pack-links">
+        <a class="under-link" href="archive.html">EXPLORE THE ARCHIVE ↗</a>
+        <a class="under-link" href="arena.html">ENTER THE ARENA ↗</a>
+      </div>
+    </figcaption>
   </figure>
+  <script>
+  (() => {
+    // Percentages are relative to the printed DROP0236 artwork.
+    const fields = [
+      [79, 27, 'Frequency fingerprint', 'These curves turn the measured sound of the drop at 1:14 into a visual signature. A different drop draws a different shape.'],
+      [94, 12, 'Global rank', 'Mind & Body ranked #320 when this card was printed. Rankings can shift as the Archive grows.'],
+      [56, 4, 'Rarity', 'Mind & Body is one of eight Common designs. You have about a 42% chance of pulling this specific card in a Series 1 pack.'],
+      [40, 79, 'DropDex rating', '365 is the overall score for this drop. It combines the five core stats into one number you can compare across cards.'],
+      [65, 67, 'Five core stats', 'Compare Power, Production, Build, Tonality and Style. Tonality leads here at 43, followed by Style at 40.'],
+      [54, 84, 'Signature traits', 'These bars describe how the drop sounds. Weight leads at 57, followed by Aggression at 48 and Technical at 46.'],
+      [100, 88, 'QR code', 'Scan the printed code to open this drop’s Archive record. On this page, select the track title to go straight there.']
+    ];
+    const guide = document.querySelector('.pack-guide');
+    const card = guide.querySelector('.pack-card');
+    const detail = guide.querySelector('#pack-detail');
+    let active = -1;
+    function select(index) {
+      const next = (index + fields.length) % fields.length;
+      if (next === active) return;
+      active = next;
+      pins.forEach((pin, i) => pin.setAttribute('aria-pressed', String(i === active)));
+      detail.querySelector('small').textContent = '0' + (active + 1) + ' / 07';
+      detail.querySelector('h3').textContent = fields[active][2];
+      detail.querySelector('p').textContent = fields[active][3];
+    }
+    const pins = fields.map(([x, y, label], i) => {
+      const pin = document.createElement('button');
+      pin.type = 'button';
+      pin.className = 'pack-pin';
+      pin.style.setProperty('--x', x + '%');
+      pin.style.setProperty('--y', y + '%');
+      pin.setAttribute('aria-label', label);
+      pin.setAttribute('aria-controls', 'pack-detail');
+      pin.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'mouse') select(i);
+      });
+      pin.addEventListener('focus', () => select(i));
+      pin.addEventListener('click', () => select(i));
+      card.append(pin);
+      return pin;
+    });
+    guide.querySelectorAll('.pack-readout button').forEach((button, i) => {
+      button.addEventListener('click', () => select(active + (i ? 1 : -1)));
+    });
+    select(0);
+    guide.querySelector('.pack-hint').hidden = false;
+    guide.querySelector('.pack-readout').hidden = false;
+  })();
+  </script>
 </section>
 <!-- ========================================
          03 / METHODOLOGY
