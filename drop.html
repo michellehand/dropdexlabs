@@ -278,6 +278,7 @@ body:has(.dd-viewer[open]){overflow:hidden}
         <figcaption><span>Frequency fingerprint</span><span>${esc(d.rarity)} / ${rank(d.dropdex_rank_global)}</span></figcaption>
       </figure>
       </div>
+      <p>We calculate these scores from the audio using fixed formulas. No AI scoring. We never train models on music.</p>
       <p>Select a score for a listening cue.</p>
       <div class="dd-stats">${Object.keys(core).map(k =>
         `<button type="button" data-score="${k}" aria-controls="cue" aria-pressed="${k===leading}">${k}<b>${score(d,k).toFixed(1)}</b>
