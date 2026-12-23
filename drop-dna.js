@@ -112,7 +112,7 @@
         }
         line('MY DROP DNA',290,40,'white',true);
         line(d.drop_class.toUpperCase(),407,115,lime);
-        g.drawImage(card,190,470,700,980);
+        window.drawWatermarkedCard(g,card,logo,190,470,700,980);
         line(d.track.toUpperCase(),1540,74,'white');
         line(d.artist,1600,48,lime);
         line(stats.join('  /  ').toUpperCase(),1670,32,'white',true);

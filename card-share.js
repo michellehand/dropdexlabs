@@ -14,6 +14,7 @@ window.setupCardShare = function (root, drop) {
         <h2 id="share-heading">Share this drop</h2>
         <button type="button" class="dd-btn dd-main" data-send>Share card ↗</button>
         <button type="button" class="dd-btn" data-copy>Copy link</button>
+        <a class="dd-btn" data-card hidden>Download Card ↓</a>
         <a class="dd-btn" data-save hidden>Download Story ↓</a>
         <button type="button" class="dd-btn" id="share-challenge" hidden>Challenge a friend ↗</button>
         <input aria-label="Link to copy" readonly hidden>
@@ -62,6 +63,8 @@ window.setupCardShare = function (root, drop) {
   send.onclick = () => share(false);
   find('[data-copy]').onclick = () => copy(url);
   find('#share-challenge').onclick = () => share(true);
+  const cardSave = find('[data-card]');
+  cardSave.onclick = () => track('card_download');
   save.onclick = () => track('story_download');
 
   async function story() {
@@ -89,7 +92,7 @@ window.setupCardShare = function (root, drop) {
     }
     line(drop.track.toUpperCase(),340,92,'#fff');
     line(drop.artist,407,54,green);
-    ctx.drawImage(card,150,464,780,1092);
+    window.drawWatermarkedCard(ctx,card,logo,150,464,780,1092);
     line('ARCHIVE RANK #' + drop.dropdex_rank_global + '  /  ' + drop.rarity.toUpperCase() + '  /  ' + drop.drop_time_display,1638,39,green,true);
     line('dropdexlabs.com  /  ' + id,1718,34,'#fff',true);
     const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
@@ -97,6 +100,15 @@ window.setupCardShare = function (root, drop) {
     save.href = URL.createObjectURL(blob);
     save.download = 'DropDex-' + id + '-Story.png';
     save.hidden = false;
+    const plain = document.createElement('canvas');
+    plain.width = card.naturalWidth;
+    plain.height = card.naturalHeight;
+    window.drawWatermarkedCard(plain.getContext('2d'),card,logo,0,0,plain.width,plain.height);
+    const png = await new Promise(resolve => plain.toBlob(resolve,'image/png'));
+    if (!png) throw Error('Card encoding failed');
+    cardSave.href = URL.createObjectURL(png);
+    cardSave.download = 'DropDex-' + id + '-Card.png';
+    cardSave.hidden = false;
   }
   let preparing = false;
   trigger.hidden = false;
@@ -108,12 +120,16 @@ window.setupCardShare = function (root, drop) {
     if (preparing || !save.hidden) return;
     preparing = true;
     canvas.hidden = false;
-    status.textContent = 'Preparing Story…';
+    status.textContent = 'Preparing images…';
     story().then(() => {
-      if (status.textContent === 'Preparing Story…') status.textContent = '';
+      if (status.textContent === 'Preparing images…') status.textContent = '';
     }).catch(() => {
+      if (!save.hidden) {
+        status.textContent = 'Card unavailable. You can still save the Story.';
+        return;
+      }
       canvas.hidden = true;
-      status.textContent = 'Story unavailable. You can still share the link.';
+      status.textContent = 'Images unavailable. You can still share the link.';
     }).finally(() => { preparing = false; });
   };
 };
