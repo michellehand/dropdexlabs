@@ -122,7 +122,7 @@
   }
 
   const timer = setTimeout(() => {
-    if (document.hidden || document.activeElement !== document.body ||
+    if (document.getElementById('dna') || document.hidden || document.activeElement !== document.body ||
         document.querySelector('dialog[open], .nav.open')) return;
     try {
       if (Number(localStorage.getItem(storageKey)) > Date.now()) return;
