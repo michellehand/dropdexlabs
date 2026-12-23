@@ -93,6 +93,7 @@
   .page-index .metric-list>div {font-size:22px;gap:8px}
 }
 </style>
+<link rel="stylesheet" href="find-sound.css">
 </head>
 <body class="page-index">
 <aside class="dd-launch-banner" aria-label="DropDex shop launch">
@@ -172,6 +173,7 @@
 <a class="button button-accent" href="archive.html#collection">
               FIND YOUR DROP <span>↗</span>
 </a>
+<a class="text-link" href="#find-your-sound">FIND YOUR SOUND <span>↓</span></a>
 <a class="text-link" href="#how-it-works">
               HOW IT WORKS <span>↗</span>
 </a>
@@ -201,6 +203,26 @@
 </div><!-- End hero-main -->
 
 </section><!-- End hero -->
+<section id="find-your-sound" aria-labelledby="fs-heading" hidden>
+  <div class="fs-lead">
+    <h2 id="fs-heading">Find your <em>sound.</em></h2>
+    <p>What do you want to feel? Pick a vibe and get three drops to cue up, right down to the second.</p>
+  </div>
+  <div class="fs-tiles" role="group" aria-label="Choose a feeling"></div>
+  <div class="fs-panel" id="fs-picks" hidden>
+    <h3 class="fs-status" tabindex="-1"></h3>
+    <div class="fs-results"></div>
+    <div class="fs-actions">
+      <button type="button" class="fs-next">Show more drops ↓</button>
+      <button type="button" class="fs-reset">Pick another feeling ↑</button>
+    </div>
+    <details><summary>How do you pick these drops?</summary>
+      We rank each of the three traits against the Archive and average those rankings equally.
+      The highlighted percentage shows how the strongest trait compares with all measured drops, counting ties at their midpoint. The other numbers are scores out of 100. We skip drops missing a trait and show one drop per track title.
+    </details>
+  </div>
+</section>
+<script src="find-sound.js"></script>
 <!-- ========================================
          02 / FEATURED ARCHIVE SPECIMENS
     ========================================= -->
@@ -529,6 +551,8 @@
         if (!Array.isArray(data)) {
           throw Error('Unexpected archive format');
         }
+
+        document.dispatchEvent(new CustomEvent('dropdex:archive-ready',{detail:data}));
 
         // Archive statistics
         document.getElementById('stat-drops').textContent =
