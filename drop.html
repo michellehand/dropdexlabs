@@ -119,6 +119,21 @@ body:has(.dd-viewer[open]){overflow:hidden}
  .dd-card{width:clamp(186px,34svh,242px)}
  .dd-marker{width:36px;height:36px}
 }
+#drop-detail .dd-btn[hidden],.share-panel [hidden]{display:none}
+.share-panel{margin:auto;width:min(94vw,620px);max-height:94dvh;background:#0c100e;color:var(--paper);border:1px solid #536452;padding:clamp(14px,3vw,26px);overscroll-behavior:contain}
+.share-panel::backdrop{background:#000c}
+.share-layout{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:22px}
+.share-panel canvas{width:100%;height:auto;border:1px solid #364335}
+.share-panel form{display:grid;gap:10px;min-width:0}
+#drop-detail .share-panel h2{font-size:36px;margin:0 0 6px}
+.share-panel input{width:100%;min-width:0;font-size:16px;padding:8px}
+.share-panel small{font:500 12px/1.4 "DM Mono",monospace;color:var(--acid)}
+@media(max-width:560px){
+ .share-layout{grid-template-columns:1fr;gap:12px}
+ .share-panel canvas{width:auto;max-width:100%;height:min(33dvh,285px);margin:auto}
+ #drop-detail .share-panel h2{font-size:28px;text-align:center}
+ #drop-detail .share-panel .dd-btn{padding:11px}
+}
 </style>
 </head>
 <body class="page-drop">
@@ -146,6 +161,7 @@ body:has(.dd-viewer[open]){overflow:hidden}
 <main id="drop-detail">
   <section><p role="status">Finding your drop…</p><a href="archive.html">Open the Archive ↗</a></section>
 </main>
+<script src="card-share.js"></script>
 <script>
 (() => {
   const root = document.getElementById('drop-detail');
@@ -242,7 +258,9 @@ body:has(.dd-viewer[open]){overflow:hidden}
           <a class="dd-btn dd-main" target="_blank" rel="noopener" href="https://open.spotify.com/search/${query}">Search Spotify ↗</a>
           <a class="dd-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${query}">Search YouTube ↗</a>
         </div>
-        <div class="dd-actions"><a class="dd-btn" id="hero-match" href="arena.html">Explore the Arena ↗</a></div>
+        <div class="dd-actions">
+          <button type="button" class="dd-btn dd-main" id="share-drop" aria-haspopup="dialog" hidden>Share this drop ↗</button>
+          <a class="dd-btn" id="hero-match" href="arena.html">Explore the Arena ↗</a></div>
       </div>
     </section>
     <section>
@@ -381,6 +399,7 @@ body:has(.dd-viewer[open]){overflow:hidden}
     buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.score)));
     show(leading);
     window.trackDropDex?.('card_view', {drop_id:d.dropdex_id,artist_name:d.artist,track_name:d.track,rarity:d.rarity});
+    window.setupCardShare?.(root, d);
     // The battle roster is smaller than the archive. Keep the ordinary Arena link on network failure.
     fetch('data/dropdex_battle_win_rates.csv').then(r => r.ok ? r.text() : Promise.reject()).then(csv => {
       const link = document.getElementById('match-link'), info = document.getElementById('match-info');
@@ -389,6 +408,8 @@ body:has(.dd-viewer[open]){overflow:hidden}
         link.textContent = 'Challenge this drop ↗';
         const heroMatch = document.getElementById('hero-match');
         heroMatch.href = link.href;
+        const challenge = document.getElementById('share-challenge');
+        if (challenge) challenge.hidden = false;
         heroMatch.textContent = link.textContent;
         info.textContent = 'Think you know a drop that can beat '+d.track+'? Pick its opponent and run a five-round battle.';
       } else {
