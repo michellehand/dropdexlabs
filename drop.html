@@ -11,6 +11,59 @@
 <link href="style.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <script defer src="navigation.js"></script>
+<style>
+#drop-detail{max-width:1490px;margin:auto;overflow-wrap:anywhere}
+#drop-detail>section{padding:clamp(35px,5vw,76px) 5%;border-bottom:1px solid var(--line)}
+#drop-detail h1,#drop-detail h2,#drop-detail h3{font:800 clamp(42px,5.8vw,88px)/.96 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.025em;margin:16px 0}
+#drop-detail h1{font-size:clamp(47px,7vw,105px);text-wrap:balance}
+#drop-detail h3{font-size:clamp(25px,3vw,42px)}
+#drop-detail p{font:400 17px/1.55 "DM Sans",sans-serif;max-width:58ch;color:#d2d8cd;margin:14px 0}
+#drop-detail .dd-meta,#drop-detail small{font:12px/1.55 "DM Mono",monospace;letter-spacing:.055em;text-transform:uppercase;color:var(--acid)}
+#drop-detail .dd-by{font:600 clamp(21px,2.4vw,34px)/1.2 "DM Sans",sans-serif;color:var(--paper)}
+.dd-duo{display:grid;grid-template-columns:1.1fr 1fr;gap:5%;align-items:center}
+.dd-duo>*{min-width:0}
+.dd-visual{margin:0;background:#080b09;border:1px solid var(--line);position:relative}
+.dd-visual img{display:block;width:100%;aspect-ratio:1.65;object-fit:cover}
+#drop-detail .dd-visual figcaption{display:flex;justify-content:space-between;gap:8px;padding:14px;font:11px "DM Mono",monospace;text-transform:uppercase;color:var(--cyan);border-top:1px solid var(--line)}
+.dd-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#drop-detail .dd-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:14px 18px;border:1px solid #697469;background:transparent;color:var(--paper);font:500 12px/1.4 "DM Mono",monospace;text-transform:uppercase;cursor:pointer}
+#drop-detail .dd-main,#drop-detail .dd-btn:hover{background:var(--acid);border-color:var(--acid);color:#0b120d}
+#drop-detail .dd-main:hover{background:var(--cyan)}
+#drop-detail :focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+#drop-detail .dd-time{color:var(--cyan);font-family:"DM Mono",monospace}
+.dd-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:24px 0 18px}
+.dd-stats button{text-align:left;background:#1a231c;color:var(--paper);border:1px solid var(--line);padding:14px;cursor:pointer;font:500 12px "DM Mono",monospace;text-transform:uppercase}
+.dd-stats b{display:block;font:700 36px "Barlow Condensed",sans-serif}
+.dd-stats button[aria-pressed=true],.dd-stats button:hover{border-color:var(--acid);color:var(--acid)}
+.dd-stats meter{display:block;width:100%;height:10px;margin-top:8px;accent-color:var(--acid)}
+#drop-detail .dd-note{border-left:2px solid var(--acid);padding-left:18px;max-width:68ch}
+#drop-detail .dd-visual button{width:100%;display:block;padding:0;border:none;cursor:pointer;background:#080b09}
+#drop-detail .dd-visual button span{display:block;padding:13px 8px;color:var(--acid);font:12px "DM Mono",monospace;text-transform:uppercase}
+.dd-visual button[aria-pressed=true] img{object-fit:contain}
+#drop-detail #wave-key{margin:0;padding:0 14px 14px;font-size:14px}
+#drop-detail details{margin:24px 0 0;border-top:1px solid var(--line)}
+#drop-detail summary{padding:18px 0;cursor:pointer;font:500 14px "DM Mono",monospace;color:var(--acid)}
+#drop-detail table{width:100%;table-layout:fixed;border-collapse:collapse}
+#drop-detail td,#drop-detail th{padding:10px 5px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;white-space:normal}
+.dd-similar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.dd-similar a{border:1px solid var(--line);padding:18px;display:block;text-decoration:none;color:var(--paper)}
+.dd-similar a:hover{border-color:var(--acid)}
+.dd-similar img{width:100%;display:block;margin-bottom:16px}
+#drop-detail .dd-similar strong{display:block;font:700 29px/1.05 "Barlow Condensed",sans-serif;margin:8px 0}
+#drop-detail .dd-similar span{display:block;margin-bottom:14px}
+#drop-detail .dd-challenge{background:#1a241b}
+.dd-print{width:min(85%,325px);display:block;margin:auto}
+#drop-detail .waitlist-form{display:grid;gap:14px;max-width:410px}
+#drop-detail .waitlist-form input[type=email]{width:100%;margin-top:8px;padding:12px;font-size:16px;background:#0c100d;color:white;border:1px solid var(--line)}
+@media(max-width:800px){
+ .dd-duo,.dd-similar{grid-template-columns:minmax(0,1fr);gap:25px}
+ .dd-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dd-stats button:last-child{grid-column:1/-1}
+ .dd-similar img{max-width:270px;margin-inline:auto}
+ #drop-detail .dd-btn{padding:13px 12px}
+ #drop-detail .dd-visual figcaption{font-size:10px}
+}
+</style>
 </head>
 <body class="page-drop">
 <aside class="dd-launch-banner" aria-label="DropDex shop launch">
@@ -34,310 +87,197 @@
 
   <span>INDEPENDENT AUDIO RESEARCH / EST. 2026</span><span class="live">● EDITION 001 / ARCHIVE ACTIVE</span></div><header class="site-header"><a aria-label="DropDex home" class="logo-link" href="index.html"><img alt="DropDex official logo" src="assets/logos/dropdex-logo.png"/></a><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">MENU +</button><nav id="main-nav" aria-label="Main navigation" class="nav"><a href="index.html">HOME</a><a href="investigation.html">INVESTIGATION</a><a href="archive.html">ARCHIVE</a><a href="classification.html">CLASSIFICATION</a><a href="arena.html">ARENA</a><a href="frequency-lab.html">FREQUENCY LAB</a><a class="nav-shop" href="https://shop.dropdexlabs.com/">SHOP ↗</a></nav></header>
 
-<main id="drop-detail"><section class="editorial-hero"><div class="editorial-rail"><span>ARCHIVE / EVIDENCE FILE</span><span>DROPDEX LABS / 001</span></div><div class="editorial-hero-grid"><div><p class="eyebrow">FIELD RECORD / ARCHIVE / EVIDENCE FILE</p><h1>SPECIMEN<br/><em>RECORD.</em></h1><p class="editorial-deck">A complete acoustic fingerprint, preserved.</p></div><div class="editorial-visual"><div class="viz-top">FIG. 001 / SIGNAL STUDY <span>ACTIVE SCAN</span></div><div class="scope"><div class="scope-ring"></div><div class="scope-bars"></div><span>AMPLITUDE / TIME</span></div><div class="viz-bottom">OBSERVE / MEASURE / CLASSIFY <span>DDX—001</span></div></div></div><div class="editorial-rail editorial-foot"><span>NOT A PLAYLIST. NOT A REVIEW. A RECORD.</span><span>SCROLL TO INVESTIGATE ↓</span></div></section>
-<section class="record-intro" data-section="01">
-<div class="kicker">Loading DropDex Record...</div>
-<h1>Initializing</h1>
-<p class="hero-copy">Searching the archive.</p>
-</section>
+<main id="drop-detail">
+  <section><p role="status">Finding your drop…</p><a href="archive.html">Open the Archive ↗</a></section>
 </main>
-
 <script>
-    const params = new URLSearchParams(window.location.search);
-    const dropId = params.get("id");
-    const detail = document.getElementById("drop-detail");
+(() => {
+  const root = document.getElementById('drop-detail');
+  const id = new URLSearchParams(location.search).get('id')?.trim().toUpperCase();
+  const esc = value => String(value ?? '—').replaceAll('&','&amp;').replaceAll('<','&lt;')
+    .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+  const path = value => esc(value.split('/').map(encodeURIComponent).join('/'));
+  const core = {
+    power: 'Listen for the force of the bass as it lands.',
+    production: 'Listen for how the drums and bass fit together. Can you pick out the layers?',
+    build: 'Start a few seconds early. Listen for the tension just before the bass returns.',
+    tonality: 'Follow the notes and chords underneath the bass. What changes when the drop hits?',
+    style: 'Listen for the rhythmic twists and textures that make this drop recognizable.'
+  };
+  const traits = {
+    weight: 'the low end you feel in your chest',
+    shock: 'the sudden change when the drop lands',
+    aggression: 'the bite in the sound',
+    tension: 'the anticipation before the hit',
+    brightness: 'the high frequencies cutting through the bass',
+    attack: 'the sharpness of the first hit',
+    sustain: 'how long the sound holds after the hit',
+    density: 'how tightly the sounds are packed together'
+  };
+  const score = (d, key) => d[key + '_score_abs'];
+  const strongest = (d, keys) => Object.keys(keys).filter(k => Number.isFinite(score(d,k)))
+    .sort((a,b) => score(d,b) - score(d,a));
+  const label = k => k[0].toUpperCase()+k.slice(1);
+  const record = d => 'drop.html?id=' + encodeURIComponent(d.dropdex_id);
 
-    const formatScore = value => {
-      const num = Number(value);
-      return Number.isFinite(num) ? num.toFixed(1) : "--";
-    };
-
-    const formatRank = value => {
-      const num = Number(value);
-      return Number.isFinite(num) ? `#${num}` : "#--";
-    };
-
-    const formatText = value => {
-      if (value === null || value === undefined) return "--";
-      const text = String(value).trim();
-      return text.length ? text : "--";
-    };
-
-    const formatBadge = value => {
-      const text = formatText(value);
-      return text === "--" ? "None" : text;
-    };
-
-    const formatAssetPath = value => {
-    const text = formatText(value);
-    if (text === "--") return "";
-
-    return encodeURI(
-        text.replaceAll("\\/", "/")
-    );
-    };
-
-    const formatFieldName = key => {
-      return key
-        .replaceAll("_", " ")
-        .replace(/\b\w/g, letter => letter.toUpperCase());
-    };
-
-    const formatFieldValue = value => {
-      if (value === null || value === undefined || value === "") return "--";
-
-      const num = Number(value);
-      if (Number.isFinite(num) && String(value).trim() !== "") {
-        return Number.isInteger(num) ? String(num) : num.toFixed(4);
-      }
-
-      return String(value);
-    };
-
-    const buildAllFieldsTable = drop => {
-      const hiddenFields = new Set([
-        "artwork_path",
-        "spectrogram_path"
-      ]);
-
-      return Object.entries(drop)
-        .filter(([key]) => !hiddenFields.has(key))
-        .map(([key, value]) => `
-          <tr>
-            <th>${formatFieldName(key)}</th>
-            <td>${formatFieldValue(value)}</td>
-          </tr>
-        `)
-        .join("");
-    };
-
-    if (!dropId) {
-      detail.innerHTML = `
-        <section class="page-hero">
-          <div class="kicker">Archive Error</div>
-          <h1>Drop Not Found</h1>
-          <p class="hero-copy">No DropDex ID was provided.</p>
-          <div class="button-row">
-            <a class="button primary" href="archive.html">Return to Archive</a>
-          </div>
-        </section>
-      `;
-    } else {
-      fetch("data/archive.json")
-        .then(response => {
-          if (!response.ok) throw new Error("Archive data not found");
-          return response.json();
-        })
-        .then(data => {
-          const drop = data.find(d => String(d.dropdex_id) === dropId);
-
-          if (!drop) {
-            detail.innerHTML = `
-              <section class="page-hero">
-                <div class="kicker">Archive Error</div>
-                <h1>Drop Not Found</h1>
-                <p class="hero-copy">No archive record exists for ${dropId}.</p>
-                <div class="button-row">
-                  <a class="button primary" href="archive.html">Return to Archive</a>
-                </div>
-              </section>
-            `;
-            return;
-          }
-
-          const artist = formatText(drop.artist);
-          const track = formatText(drop.track);
-          const dropNo = formatText(drop.drop_no);
-          const releaseYear = formatText(drop.release_year);
-          const rarity = formatText(drop.rarity);
-          const dropClass = formatText(drop.drop_class);
-          const secondaryClass = formatText(drop.secondary_class);
-          const classLine = secondaryClass !== "--" ? `${dropClass} / ${secondaryClass}` : dropClass;
-          const badges = formatBadge(drop.badges);
-
-          const artworkPath = formatAssetPath(drop.artwork_path);
-          const spectrogramPath = formatAssetPath(drop.spectrogram_path);
-          const cardPath = formatAssetPath(drop.card_path);
-          console.log("Artwork path:", artworkPath);
-
-          document.title = `${artist} - ${track} | DropDex`;
-
-          detail.innerHTML = `
-            <section class="page-hero drop-detail-hero">
-              <div class="kicker">${rarity} // ${drop.dropdex_id}</div>
-              <h1>${formatRank(drop.dropdex_rank_global)} ${artist}</h1>
-              <p class="hero-copy">${track} // Drop ${dropNo} // ${releaseYear}</p>
-            </section>
-
-            <section class="page-content drop-detail-shell">
-              <div class="drop-record-layout">
-                <div class="drop-record-left">
-                  <article class="archive-card drop-detail-card">
-                    <div class="card-topline">
-                      <span>${rarity}</span>
-                      <span>${drop.dropdex_id}</span>
-                    </div>
-
-                <div class="card-rank-row">
-                  <div class="global-rank">${formatRank(drop.dropdex_rank_global)}</div>
-                  <div>
-                    <h3>${artist}</h3>
-                    <p>${track} <span>// Drop ${dropNo} // ${releaseYear}</span></p>
-                  </div>
-                </div>
-
-                ${artworkPath ? `
-                <div class="artwork-wrap">
-                    <div class="spectrogram-label">Artwork</div>
-                    <img
-                    src="${artworkPath}"
-                    alt="${artist} - ${track} artwork"
-                    loading="lazy"
-                    onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('beforeend', '<p class=&quot;asset-error&quot;>Artwork failed to load.</p>')"
-                    >
-                </div>
-                ` : ""} 
-
-                ${spectrogramPath ? `
-                  <div class="spectrogram-wrap detail-spectrogram">
-                    <div class="spectrogram-label">Audio Fingerprint</div>
-                    <img
-                      src="${spectrogramPath}"
-                      alt="${artist} - ${track} spectrogram"
-                      loading="lazy"
-                    >
-                  </div>
-                ` : ""}
-
-                <div class="archive-stat-list">
-                  <div><span>DropDex</span><strong>${formatScore(drop.dropdex_score_abs)}</strong></div>
-                  <div><span>Battle Rank</span><strong>${formatRank(drop.battle_rank)}</strong></div>
-                  <div><span>Battle Score</span><strong>${formatScore(drop.battle_score_abs)}</strong></div>
-                  <div><span>Class</span><strong>${classLine}</strong></div>
-                  <div><span>Badges</span><strong>${badges}</strong></div>
-                </div>
-
-                <div class="metric-strip core-strip">
-                  <div class="metric-power"><span>Power</span><strong>${formatScore(drop.power_score_abs)}</strong></div>
-                  <div class="metric-build"><span>Build</span><strong>${formatScore(drop.build_score_abs)}</strong></div>
-                  <div class="metric-production"><span>Production</span><strong>${formatScore(drop.production_score_abs)}</strong></div>
-                  <div class="metric-tonality"><span>Tonality</span><strong>${formatScore(drop.tonality_score_abs)}</strong></div>
-                </div>
-
-                <div class="metric-strip trait-strip">
-                  <div class="metric-weight"><span>Weight</span><strong>${formatScore(drop.weight_score_abs)}</strong></div>
-                  <div class="metric-shock"><span>Shock</span><strong>${formatScore(drop.shock_score_abs)}</strong></div>
-                  <div class="metric-aggression"><span>Aggression</span><strong>${formatScore(drop.aggression_score_abs)}</strong></div>
-                  <div class="metric-tension"><span>Tension</span><strong>${formatScore(drop.tension_score_abs)}</strong></div>
-                  <div class="metric-brightness"><span>Brightness</span><strong>${formatScore(drop.brightness_score_abs)}</strong></div>
-                </div>
-              </article>
-
-              </div>
-                <aside class="drop-record-right">
-                  <a
-                    href="arena.html?cardA=${drop.dropdex_id}"
-                    class="arena-cta"
-                  >
-                    ⚔ DEPLOY DROP ${drop.dropdex_rank_global} TO ARENA
-                  </a>
-                  <div class="trading-card-panel">
-                    <div class="kicker">Physical Specimen</div>
-                    <h2>Trading Card</h2>
-                    <img
-                      src="${cardPath}"
-                      alt="${drop.dropdex_id} trading card"
-                      loading="lazy"
-                      onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('beforeend', '<p class=&quot;asset-error&quot;>Trading card image not available.</p>')"
-                    >
-                      <form
-                        class="waitlist-form"
-                        action="https://formspree.io/f/maqgadpk"
-                        method="POST"
-                      >
-
-                        <input
-                          type="hidden"
-                          name="dropdex_id"
-                          value="${drop.dropdex_id}"
-                        >
-
-                        <input
-                          type="hidden"
-                          name="artist"
-                          value="${artist}"
-                        >
-
-                        <input
-                          type="hidden"
-                          name="track"
-                          value="${track}"
-                        >
-
-                        <label>
-                          Email
-                          <input
-                            type="email"
-                            name="email"
-                            required
-                            placeholder="archivist@dropdexlabs.com"
-                          >
-                        </label>
-
-                        <button
-                          class="button-primary waitlist-button"
-                          type="submit"
-                        >
-                          Vote For Production // Join Waitlist
-                        </button>
-
-                      </form>
-                  </div>
-                </aside>
-              </div>
-
-              <section class="drop-all-fields">
-                <div class="section-head">
-                  <div class="kicker">Full Archive Record</div>
-                  <h2>All Available Metrics</h2>
-                  <p>Every field currently published in the DropDex archive JSON for this drop.</p>
-                </div>
-
-                <div class="all-fields-table-wrap">
-                  <table class="all-fields-table">
-                    <tbody>
-                      ${buildAllFieldsTable(drop)}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-
-              <div class="button-row">
-                <a class="button" href="archive.html">Back to Archive</a>
-              </div>
-            </section>
-          `;
-          window.trackDropDex?.('card_view', {
-            drop_id: drop.dropdex_id,
-            artist_name: drop.artist,
-            track_name: drop.track,
-            rarity: drop.rarity
-          });
-        })
-        .catch(error => {
-          detail.innerHTML = `
-            <section class="page-hero">
-              <div class="kicker">Archive Offline</div>
-              <h1>Record Unavailable</h1>
-              <p class="hero-copy">The DropDex archive could not be loaded.</p>
-              <div class="button-row">
-                <a class="button primary" href="archive.html">Return to Archive</a>
-              </div>
-            </section>
-          `;
-          console.error(error);
-        });
+  // Mean squared distance on the shared 0–100 scales. Give the five core
+  // scores and the sound traits equal weight as groups, ignoring missing pairs.
+  function related(drop, data) {
+    function distance(other, keys) {
+      const shared = Object.keys(keys).filter(k => Number.isFinite(score(drop,k)) && Number.isFinite(score(other,k)));
+      if (shared.length < 3) return Infinity;
+      return shared.reduce((sum,k) => sum + (score(drop,k)-score(other,k))**2,0) / shared.length;
     }
-  </script>
+    const key = d => d.track.trim().toLowerCase();
+    const seen = new Set([key(drop)]);
+    return data.map(d => ({d,dist:distance(d,core)+distance(d,traits)}))
+      .filter(item => Number.isFinite(item.dist))
+      .sort((a,b) => a.dist-b.dist)
+      .filter(({d}) => {
+        if (seen.has(key(d))) return false;
+        seen.add(key(d));
+        return true;
+      }).slice(0,3).map(({d}) => d);
+  }
+
+  function error(title, message) {
+    root.innerHTML = `<section><h1>${title}</h1><p>${message}</p>
+      <a class="dd-btn dd-main" href="archive.html#collection">Search the Archive ↗</a></section>`;
+  }
+  function render(d, data) {
+    const artist = esc(d.artist), track = esc(d.track), code = esc(d.dropdex_id);
+    const query = encodeURIComponent(d.artist+' '+d.track);
+    const leading = strongest(d,core)[0];
+    const [first,second] = strongest(d,traits);
+    const cue = key => `<strong>${label(key)} (${score(d,key).toFixed(1)})</strong> — ${traits[key]}`;
+    const file = d.card_path.replace(/^(assets\/cards\/DROP007[23]_Throwin)_Elbows/, '$1__Elbows')
+      .replace(/^(assets\/cards\/DROP026[345]_Again)_Fuck/, '$1__Fuck');
+    const rank = n => Number.isFinite(n) ? '#'+n : '—';
+    const rows = Object.entries(d).filter(([k]) => !k.endsWith('_path')).map(([key,val]) =>
+      `<tr><th scope="row">${esc(key.replaceAll('_',' '))}</th><td>${esc(typeof val==='number'? +val.toFixed(4):val)}</td></tr>`).join('');
+    document.title = d.track+' — '+d.artist+' | DropDex';
+    root.innerHTML = `
+    <section class="dd-duo">
+      <div>
+        <div class="dd-meta">You found a drop / ${code}</div>
+        <h1>${track}</h1>
+        <p class="dd-by">${artist}</p>
+        <p>Jump to <strong class="dd-time">${esc(d.drop_time_display)}</strong> for drop ${esc(d.drop_no)}${d.release_year?' on the '+esc(d.release_year)+' release':''}. Start a few seconds earlier to catch the build.</p>
+        <div class="dd-actions">
+          <a class="dd-btn dd-main" target="_blank" rel="noopener" href="https://open.spotify.com/search/${query}">Search Spotify ↗</a>
+          <a class="dd-btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${query}">Search YouTube ↗</a>
+        </div>
+      </div>
+      <figure class="dd-visual">
+        <button id="view-sound" type="button" aria-pressed="false" aria-label="Show spectrogram" aria-controls="wave-key">
+        <img src="${path(d.artwork_path)}" alt="Frequency fingerprint for ${track} by ${artist}">
+        <span>See the drop at ${esc(d.drop_time_display)} ↗</span>
+        </button>
+        <p id="wave-key" hidden>The cyan line marks the drop. Bass sits at the bottom. Brighter colors show where more energy comes through.</p>
+        <figcaption><span>Frequency fingerprint</span><span>${esc(d.rarity)} / ${rank(d.dropdex_rank_global)}</span></figcaption>
+      </figure>
+    </section>
+    <section>
+      <div class="dd-meta">01 / ${esc(d.drop_class)} · DropDex score ${d.dropdex_score_abs.toFixed(1)} / 100</div>
+      <h2>See what you’ve <em>been feeling.</em></h2>
+      <p>When you replay ${track}, listen for ${cue(first)}. Then notice ${cue(second)}.</p>
+      <p>Select a score for a listening cue.</p>
+      <div class="dd-stats">${Object.keys(core).map(k =>
+        `<button type="button" data-score="${k}" aria-controls="cue" aria-pressed="${k===leading}">${k}<b>${score(d,k).toFixed(1)}</b>
+        <meter min="0" max="100" value="${score(d,k)}" aria-hidden="true"></meter></button>`).join('')}</div>
+      <p class="dd-note" id="cue" aria-live="polite"></p>
+      <details><summary>All available metrics · ${code}</summary>
+        <a href="model.html">How the scores work ↗</a>
+        <table><tbody>${rows}</tbody></table>
+      </details>
+    </section>
+    <section>
+      <div class="dd-meta">02 / Find your next favorite</div>
+      <h2>More drops <em>like this.</em></h2>
+      <p>These three tracks come closest to ${track} across five core scores and eight sound traits. Try each one at the time shown.</p>
+      <div class="dd-similar">${related(d,data).map(other =>
+        `<a href="${record(other)}">
+          <img loading="lazy" src="${path(other.artwork_path)}" alt="">
+          <small>${esc(other.drop_time_display)} / Drop ${esc(other.drop_no)} ↗</small>
+          <strong>${esc(other.track)}</strong><span>${esc(other.artist)}</span>
+          <small>${label(leading)} ${score(other,leading).toFixed(1)} · ${label(first)} ${score(other,first)?.toFixed(1) ?? '—'}</small>
+        </a>`).join('')}</div>
+    </section>
+    <section class="dd-challenge">
+      <div class="dd-meta">03 / The Arena · Battle rank ${rank(d.battle_rank)}</div>
+      <h2>What hits <em>harder?</em></h2>
+      <p id="match-info">Pick two drops and see who wins in five rounds.</p>
+      <a id="match-link" class="dd-btn dd-main" href="arena.html">Explore the Arena ↗</a>
+    </section>
+    <section class="dd-duo">
+      <div>
+        <div class="dd-meta">04 / ${code} · ${esc(d.rarity)}</div>
+        <h2>Pocket <em>the drop.</em></h2>
+        <p>Keep a piece of the music that brought you here. Series 1 features 20 designs, with eight cards in each pack.</p>
+        <a class="dd-btn dd-main" href="index.html#series-1">Explore Series 1 ↗</a>
+        <details><summary>Want this specific card in a future print run?</summary>
+          <form class="waitlist-form" action="https://formspree.io/f/maqgadpk" method="POST">
+            <input type="hidden" name="dropdex_id" value="${code}">
+            <input type="hidden" name="artist" value="${artist}">
+            <input type="hidden" name="track" value="${track}">
+            <label>Email address<input type="email" name="email" autocomplete="email" required></label>
+            <button class="dd-btn" type="submit">Vote for this card &amp; join the waitlist</button>
+          </form>
+        </details>
+        <a class="dd-btn" href="archive.html#collection">Find another drop ↗</a>
+      </div>
+      <a href="${path(file)}"><img class="dd-print" loading="lazy" src="${path(file)}" alt="View the full ${artist} — ${track} trading card"></a>
+    </section>`;
+    const view = document.getElementById('view-sound');
+    const image = view.querySelector('img');
+    const artwork = image.src, description = image.alt;
+    view.addEventListener('click', () => {
+      const wave = view.getAttribute('aria-pressed') !== 'true';
+      view.setAttribute('aria-pressed', String(wave));
+      image.src = wave ? d.spectrogram_path : artwork;
+      image.alt = wave ? 'Spectrogram of '+d.track : description;
+      view.querySelector('span').textContent = wave ? 'Back to fingerprint ↩' : 'See the drop at '+d.drop_time_display+' ↗';
+      root.querySelector('figcaption span').textContent = wave ? 'Spectrogram' : 'Frequency fingerprint';
+      document.getElementById('wave-key').hidden = !wave;
+    });
+    const buttons = root.querySelectorAll('[data-score]');
+    function show(k) {
+      buttons.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.score===k)));
+      document.getElementById('cue').textContent = label(k)+' · '+core[k];
+    }
+    buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.score)));
+    show(leading);
+    window.trackDropDex?.('card_view', {drop_id:d.dropdex_id,artist_name:d.artist,track_name:d.track,rarity:d.rarity});
+    // The battle roster is smaller than the archive. Keep the ordinary Arena link on network failure.
+    fetch('data/dropdex_battle_win_rates.csv').then(r => r.ok ? r.text() : Promise.reject()).then(csv => {
+      const link = document.getElementById('match-link'), info = document.getElementById('match-info');
+      if (csv.split(/\r?\n/).some(row => row.startsWith(d.dropdex_id+','))) {
+        link.href = 'arena.html?cardA='+encodeURIComponent(d.dropdex_id);
+        link.textContent = 'Challenge this drop ↗';
+        info.textContent = 'Think you know a drop that can beat '+d.track+'? Pick its opponent and run a five-round battle.';
+      } else {
+        info.textContent = 'This drop isn’t in the Arena yet. Pick two other favorites for a five-round battle.';
+      }
+    }).catch(() => {});
+  }
+  const missing = () => error('Drop not found','Try searching by artist, track or the ID printed on your card.');
+  if (!/^DROP\d+$/.test(id)) return missing();
+  fetch('data/archive.json').then(r => {
+    if (!r.ok) throw Error('Archive unavailable');
+    return r.json();
+  }).then(data => {
+    // Restore punctuation stripped from a few display titles without changing asset paths.
+    const titles = {"Can_t Get Enough":"Can't Get Enough","don_t stop":"don't stop",
+      "Throwin_ Elbows":"Throwin' Elbows","Bass Cannon (Flux_s Version)":"Bass Cannon (Flux's Version)"};
+    for (const item of data) item.track = Object.hasOwn(titles,item.track) ? titles[item.track] : item.track;
+    const d = data.find(item => item.dropdex_id===id);
+    if (d) render(d,data);
+    else missing();
+  }).catch(err => {
+    console.error(err);
+    error('Record unavailable','We couldn’t load this drop. Try again in a moment.');
+  });
+})();
+</script>
 <footer class="footer"><div class="footer-top"><a class="logo-link" href="index.html"><img alt="DropDex" src="assets/logos/dropdex-logo.png"/></a><span>EXPLORE THE SCIENCE BEHIND MUSIC'S MOST POWERFUL MOMENTS.</span></div><div class="footer-bottom"><span>© DROPDEX LABS 2026 / EDITION 001</span><div><a href="https://www.instagram.com/dropdex_labs">INSTAGRAM ↗</a><a href="https://www.youtube.com/@dropdexlabs">YOUTUBE ↗</a><a href="https://discord.gg/3kxqnrJZy3">DISCORD ↗</a><a href="submit-evidence.html">SUBMIT EVIDENCE ↗</a></div></div></footer><script>document.querySelectorAll('.scope-bars').forEach(e=>{for(let i=0;i<65;i++){const bar=document.createElement('i');const x=i/64;bar.style.height=(6+86*Math.exp(-Math.pow((x-.52)/.18,2))*Math.abs(Math.sin(i*1.81)))+'%';e.appendChild(bar)}});</script></body>
 </html>

@@ -134,7 +134,7 @@
       }
 
       if (!cardB.value && cardB.options.length > 1) {
-        cardB.selectedIndex = 1;
+        cardB.selectedIndex = cardA.value === cardB.options[1].value ? 2 : 1;
       }
     }
 
