@@ -95,7 +95,8 @@ body:has(.dd-viewer[open]){overflow:hidden}
 .dd-viewer .dd-scroll{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
 .dd-scroll img{display:block;object-fit:contain;width:100%;height:100%;cursor:zoom-in}
 .dd-scroll.zoomed img{width:max(175%,700px);height:auto;max-width:none;cursor:zoom-out}
-.dd-collection{display:block;width:100%;border:1px solid var(--line)}
+.dd-collection{display:block;width:min(82%,340px);margin:auto;background:none;border:0;padding:0;cursor:zoom-in;box-shadow:0 16px 32px #0009}
+.dd-collection img{display:block;width:100%;height:auto}
 .dd-analysis{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%}
 @media(max-width:800px){
  #drop-detail .dd-hero,.dd-analysis{display:flex;flex-direction:column;gap:15px;align-items:stretch}
@@ -303,7 +304,9 @@ body:has(.dd-viewer[open]){overflow:hidden}
         </details>
         <a class="dd-btn" href="archive.html#collection">Find another drop ↗</a>
       </div>
-      <a href="index.html#series-1"><img class="dd-collection" loading="lazy" src="assets/photos/DropDex_cards_in_warehouse.jpeg" alt="Explore the Series 1 collection"></a>
+      <button type="button" class="dd-collection" aria-haspopup="dialog" aria-label="Enlarge ${track} card">
+        <img loading="lazy" src="${path(file)}" width="1498" height="2098" alt="${artist} — ${track} trading card">
+      </button>
     </section>`;
     // Use the current record for the readout. Printed ranks may reflect an earlier edition.
     const topics = [
@@ -352,7 +355,7 @@ body:has(.dd-viewer[open]){overflow:hidden}
     }
     zoom.addEventListener('click',toggleZoom);
     scroll.querySelector('img').addEventListener('click',toggleZoom);
-    root.querySelectorAll('.dd-guide [aria-haspopup="dialog"]').forEach(btn => {
+    root.querySelectorAll('.dd-guide [aria-haspopup="dialog"], .dd-collection').forEach(btn => {
       btn.addEventListener('click',() => viewer.showModal());
     });
     viewer.addEventListener('close',() => {
