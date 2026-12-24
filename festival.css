@@ -1,0 +1,44 @@
+/* Keep the original video still and the Archive card in register at every width. */
+body .festival {
+  position:relative; display:block; overflow:hidden; isolation:isolate;
+  background:#101411; min-height:clamp(500px,47vw,900px);
+}
+body .festival::before{display:none}
+.festival .shot {
+  position:absolute; top:0; left:50%; width:885px; height:1608px;
+  transform:translateX(-50%) scale(var(--fit, .7)); transform-origin:center top;
+}
+.festival .still {display:block;width:100%;height:100%;filter:contrast(1.09) saturate(.94) brightness(.98)}
+.festival .print {
+  position:absolute; inset:0 auto auto 0; width:500px; height:700px;
+  transform-origin:0 0;
+  /* Corners of the sleeved card in the 885 x 1608 source frame. */
+  transform:matrix3d(1.01437516178,0.10287835647,0,-5.789954e-05,-0.0881348563,1.1027578865,0,0.00010386886,0,0,1,0,258,68,0,1);
+  background:black;
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 64%,2% 62%,2.8% 59%,2% 57%,0 56%);
+}
+.festival .print img {display:block;width:100%;height:100%;filter:brightness(.94) saturate(.82)}
+.festival .print::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(116deg,#ffebc847 1%,#ffebc81c 28%,#fff4db09 44%,#f8d4a119 69%,#ffcfb416);
+  box-shadow:inset 0 0 5px #fff4;
+}
+.festival .credit {
+  position:absolute;left:0;right:0;bottom:0;display:flex;align-items:end;
+  justify-content:space-between;gap:12px;padding:70px 22px 22px;
+  background:linear-gradient(transparent,#050805e8);color:white;
+  text-transform:uppercase;font:500 12px/1.35 "DM Mono",monospace;
+}
+.festival .credit b{color:var(--acid);font-weight:500}
+.festival:hover .credit b{text-decoration:underline}
+body .festival {min-height:max(520px,50vw)}
+@media(max-width:940px){
+  body.page-index .hero-main,body.page-investigation .hero-grid{display:flex;flex-direction:column}
+  body .festival{min-height:0;aspect-ratio:4/5;width:100%;max-width:570px;margin-inline:auto}
+  body.page-index .hero-content {display:contents}
+  body.page-index .hero-rail{display:none}
+  body.page-index .hero-content .eyebrow{order:-3;margin:24px 0 12px}
+  body.page-index #hero-title{order:-2;margin:0 0 22px}
+  body.page-index .festival{order:-1;margin-bottom:24px}
+  body.page-index .hero-actions{margin:16px 0 32px}
+}
