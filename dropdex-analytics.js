@@ -3,6 +3,25 @@
   if (!['dropdexlabs.com', 'www.dropdexlabs.com'].includes(location.hostname)) return;
 
   const page = new URL(location.href);
+  // Set the durable preference on /analytics-privacy.html. Use ?dd_test=1
+  // before the first production navigation in a fresh testing tab.
+  const ownerKey = 'dd_no_analytics';
+  const testKey = 'dd_test';
+  const requested = page.searchParams.get(testKey);
+  let testing = requested === '1';
+  let optedOut = document.cookie.split(';').some(c => c.trim() === ownerKey + '=1');
+  try { optedOut ||= localStorage.getItem(ownerKey) === '1'; } catch {}
+  try {
+    if (requested === '1') sessionStorage.setItem(testKey, '1');
+    if (requested === '0') sessionStorage.removeItem(testKey);
+    testing ||= sessionStorage.getItem(testKey) === '1';
+  } catch {}
+  if (optedOut || testing) {
+    window['ga-disable-G-ZXBHQZ4CBF'] = true;
+    document.documentElement.dataset.ddAnalytics = optedOut ? 'off' : 'test';
+    return;
+  }
+  page.searchParams.delete(testKey);
   if (page.pathname === '/index.html') page.pathname = '/';
   const printedCard = page.pathname === '/drop.html' && page.searchParams.get('qr') === '1';
   if (printedCard && !page.searchParams.has('utm_source')) {

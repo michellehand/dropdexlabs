@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Analytics preferences | DropDex</title>
+<style>
+body{margin:0;background:#101411;color:#f4f4ed;font:17px/1.55 system-ui}main{max-width:36rem;margin:10vh auto;padding:1.3rem}small,a{color:#7cff2b}small{font:600 14px monospace;letter-spacing:.1em}h1{line-height:1.05}button{background:#7cff2b;color:#101411;border:0;font:inherit;font-weight:bold;padding:.8rem 1rem;cursor:pointer;border-radius:5px;margin:0 0 1rem}#state{padding:1rem;border-left:3px solid #7cff2b;background:#1d251c}
+</style>
+</head>
+<body><main>
+<small>DROPDEX / PRIVACY</small>
+<h1>Analytics preferences</h1>
+<p id="state" role="status">Checking this browser…</p>
+<p>This setting applies to the main DropDex website in this browser profile. Refresh any other open DropDex tabs after changing it. Clearing site data resets your preference. Shopify has separate settings.</p>
+<button id="toggle" hidden></button>
+<p><a href="/">Back to DropDex</a></p>
+<noscript>Enable JavaScript to save a preference. This page does not send analytics.</noscript>
+</main>
+<script>
+const key='dd_no_analytics', toggle=document.querySelector('#toggle'), statusBox=document.querySelector('#state');
+function refresh(expected){
+  let off=document.cookie.split(';').some(c=>c.trim()===key+'=1');
+  try{off=off||localStorage.getItem(key)==='1'}catch{}
+  statusBox.textContent=expected!==undefined && off!==expected ? 'Could not update browser storage. Check your site permissions.' :
+    off ? 'Analytics are off for this browser on dropdexlabs.com.' : 'This browser has no permanent opt-out. Network and testing exclusions still apply.';
+  toggle.hidden=false;
+  toggle.textContent=off?'Remove browser opt-out':'Turn off analytics here';
+  toggle.onclick=()=>{
+    try{if(off)localStorage.removeItem(key);else localStorage.setItem(key,'1')}catch{}
+    document.cookie=key+'=1; Path=/; SameSite=Lax; Max-Age='+(off?0:34560000)+(location.hostname.endsWith('dropdexlabs.com')?'; Domain=dropdexlabs.com; Secure':'');
+    refresh(!off);
+  };
+}
+refresh();
+</script></body></html>
