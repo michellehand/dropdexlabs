@@ -7,7 +7,7 @@ function beginSetup(){
   const verifier=Utilities.getUuid()+Utilities.getUuid();
   props().setProperty('VERIFIER',verifier);
   const challenge=Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,verifier)).replace(/=+$/,'');
-  console.log('https://www.dropbox.com/oauth2/authorize?response_type=code&token_access_type=offline&scope=files.content.write&client_id='+encodeURIComponent(key)+'&code_challenge_method=S256&code_challenge='+challenge);
+  console.log('https://www.dropbox.com/oauth2/authorize?response_type=code&token_access_type=offline&scope=files.content.write%20files.metadata.read&client_id='+encodeURIComponent(key)+'&code_challenge_method=S256&code_challenge='+challenge);
 }
 function token(params){
   const res=UrlFetchApp.fetch('https://api.dropboxapi.com/oauth2/token',{method:'post',payload:{client_id:props().getProperty('APP_KEY'),...params},muteHttpExceptions:true});
@@ -63,6 +63,93 @@ function doPost(e){
     const names=d.files.map((f,i)=>(i?'artwork':'track')+'.'+f.ext);
     const links=names.map(name=>api('get_temporary_upload_link',{commit_info:{path:path+'/'+name,mode:'add',autorename:false},duration:3600}).link);
     api('upload',{path:path+'/submission.json',mode:'add'},JSON.stringify({id,received:now,artist:d.artist,track:d.track,contact:d.contact,drop:d.drop,files:names,permission:'Private storage, analysis and card preview only. Ask before publishing.'},null,2));
+    // Do not notify on link creation. Only the server can mark a project complete.
+    props().setProperty('intake_'+id,JSON.stringify({id,path,now,names,sizes:d.files.map(f=>f.size),
+      artist:d.artist,track:d.track,contact:d.contact,drop:d.drop}));
     return out({id,links});
   }catch(err){return out({})}
+}
+
+const collabsSource='42c3ab44-4bdc-8154-ad43-000ba6f5b550';
+function dbMetadata_(access,path){
+  const r=UrlFetchApp.fetch('https://api.dropboxapi.com/2/files/get_metadata',{
+    method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+access},
+    payload:JSON.stringify({path}),muteHttpExceptions:true});
+  if(r.getResponseCode()===409 && JSON.parse(r.getContentText()).error_summary.startsWith('path/not_found'))return null;
+  if(r.getResponseCode()!==200)throw Error('Dropbox metadata '+r.getResponseCode());
+  return JSON.parse(r.getContentText());
+}
+function notion_(route,data){
+  const key=props().getProperty('NOTION_TOKEN');
+  if(!key)throw Error('Configure Notion first');
+  const r=UrlFetchApp.fetch('https://api.notion.com/v1/'+route,{method:'post',
+    headers:{Authorization:'Bearer '+key,'Notion-Version':'2025-09-03'},
+    contentType:'application/json',payload:JSON.stringify(data),muteHttpExceptions:true});
+  if(r.getResponseCode()>=300)throw Error('Notion '+r.getResponseCode());
+  return JSON.parse(r.getContentText());
+}
+function findProject_(link){
+  return notion_('data_sources/'+collabsSource+'/query',{page_size:1,filter:{property:'Asset link',url:{equals:link}}}).results[0];
+}
+function project_(j,link){
+  const existing=findProject_(link);
+  if(existing)return existing.url;
+  const rich=content=>[{type:'text',text:{content}}];
+  const details=['Submission '+j.id+' · '+j.now,'Contact • '+j.contact,'Drop time • '+j.drop,
+    'Files • '+j.names.join(', '),'Private preview approved. Obtain separate permission before public use.'];
+  return notion_('pages',{parent:{type:'data_source_id',data_source_id:collabsSource},properties:{
+    Project:{title:rich(j.artist+' — '+j.track)},Producer:{rich_text:rich(j.artist)},Track:{rich_text:rich(j.track)},
+    Stage:{select:{name:'In progress'}},'Usage permission':{select:{name:'Pending'}},
+    'Asset link':{url:link},'Next step':{rich_text:rich('Review the drop at '+j.drop+' and send a private preview.')}
+  },children:details.map(s=>({object:'block',type:'paragraph',paragraph:{rich_text:rich(s)}}))}).url;
+}
+function processIntake(){
+  const lock=LockService.getUserLock();
+  if(!lock.tryLock(1000))return;
+  try{
+    const p=props(),keys=p.getKeys().filter(k=>k.startsWith('intake_'));
+    if(!keys.length)return;
+    let access,failed=0;
+    for(const k of keys){
+      try{
+        const j=JSON.parse(p.getProperty(k));
+        if(!j.complete){
+          if(!access)access=token({grant_type:'refresh_token',refresh_token:p.getProperty('REFRESH')}).access_token;
+          const done=j.names.every((n,i)=>dbMetadata_(access,j.path+'/'+n)?.size===j.sizes[i]);
+          if(!done){
+            if(Date.now()-Date.parse(j.now)>2*3600000)p.deleteProperty(k);
+            continue;
+          }
+          j.complete=true;p.setProperty(k,JSON.stringify(j));
+        }
+        const link='https://www.dropbox.com/home/Apps/DD%20Labs%20Producer%20Intake'+j.path.split('/').map(encodeURIComponent).join('/');
+        if(!j.page){
+          try{j.page=project_(j,link);p.setProperty(k,JSON.stringify(j))}
+          catch(err){console.warn('Notion sync pending '+j.id);failed++}
+        }
+        if(!j.sent){
+          const body=[j.artist+' — '+j.track,'Drop time • '+j.drop,'Reference • '+j.id,'',
+            'Dropbox',link,'',j.page?'Producer Collabs':'Notion sync pending',j.page||'',
+            '','Private preview only. Ask before sharing publicly.'].join('\n');
+          MailApp.sendEmail('archivist@dropdexlabs.com','DropDex submission • '+j.id,body);
+          j.sent=true;p.setProperty(k,JSON.stringify(j));
+        }
+        if(j.page&&j.sent)p.deleteProperty(k);
+      }catch(err){console.warn('Retry needed for '+k);failed++}
+    }
+    if(failed)throw Error('Some submissions need a retry. Check the integration settings if this continues.');
+  }finally{lock.releaseLock()}
+}
+function checkDropboxAccess(){
+  const access=token({grant_type:'refresh_token',refresh_token:props().getProperty('REFRESH')}).access_token;
+  if(!dbMetadata_(access,'/DropDex Songs'))throw Error('Intake folder missing');
+  console.log('Dropbox metadata available');
+}
+function enableIntake(){
+  checkDropboxAccess();
+  findProject_('https://www.dropbox.com/home/Apps/DD%20Labs%20Producer%20Intake');
+  if(!MailApp.getRemainingDailyQuota())throw Error('No email quota');
+  if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='processIntake'))
+    ScriptApp.newTrigger('processIntake').timeBased().everyMinutes(5).create();
+  console.log('Producer Collabs and alerts enabled');
 }

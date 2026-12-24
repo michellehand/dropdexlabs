@@ -1,6 +1,6 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const p={INVITE:'x'.repeat(32)}, requests=[];
-const ctx={PropertiesService:{getScriptProperties:()=>({getProperty:k=>p[k],setProperties:o=>Object.assign(p,o)})},
+const ctx={PropertiesService:{getScriptProperties:()=>({getProperty:k=>p[k],setProperty:(k,v)=>p[k]=v,setProperties:o=>Object.assign(p,o)})},
   LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},Utilities:{getUuid:()=>require('node:crypto').randomUUID()},
   ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({setMimeType:()=>JSON.parse(s)})},
   UrlFetchApp:{fetch:(url,opts)=>{requests.push({url,opts});return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({access_token:'mock',link:'https://content.dropboxapi.com/mock'})}}}};

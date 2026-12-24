@@ -1,0 +1,17 @@
+const vm=require('vm'),fs=require('fs'),assert=require('assert/strict');
+const job={artist:'Example',track:'Test',contact:'@example',id:'test',now:new Date().toISOString(),path:'/DropDex Songs/Example/Test',names:['track.wav','artwork.png'],sizes:[45000000,256],drop:'01:10'};
+const p={intake_test:JSON.stringify(job)},mail=[],pages=[];
+const ctx={PropertiesService:{getScriptProperties:()=>({getKeys:()=>Object.keys(p),getProperty:k=>p[k],setProperty:(k,v)=>p[k]=v,deleteProperty:k=>delete p[k]})},LockService:{getUserLock:()=>({tryLock:()=>true,releaseLock(){}})},MailApp:{sendEmail:(...args)=>mail.push(args)},console};
+vm.runInNewContext(fs.readFileSync(__dirname+'/intake.gs','utf8'),ctx);
+ctx.token=()=>({access_token:'mock'});
+ctx.dbMetadata_=(a,path)=>path.endsWith('wav')?{size:45000000}:null;
+ctx.processIntake();assert.equal(mail.length,0);
+ctx.dbMetadata_=(a,path)=>({size:path.endsWith('wav')?45000000:256});
+ctx.notion_=()=>{throw Error('offline')};
+assert.throws(()=>ctx.processIntake());assert.equal(mail.length,1);
+ctx.notion_=(route,data)=>{if(route==='pages'){pages.push(data);return {url:'https://example.com/project'}}return {results:[]}};
+ctx.processIntake();ctx.processIntake();
+assert.equal(mail.length,1);assert.equal(mail[0][0],'archivist@dropdexlabs.com');assert.equal(pages.length,1);
+assert.equal(pages[0].properties['Usage permission'].select.name,'Pending');
+assert.equal(Object.keys(p).length,0);
+console.log('Incomplete upload, email, Notion retry, permissions and deduplication tests passed');
