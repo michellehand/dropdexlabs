@@ -18,10 +18,31 @@ body .festival::before{display:none}
   clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 64%,2% 62%,2.8% 59%,2% 57%,0 56%);
 }
 .festival .print img {display:block;width:100%;height:100%;filter:brightness(.94) saturate(.82)}
+/* Light caught on the sleeve, kept separate from the printable card. */
+.festival .print::before,.festival .print::after {
+  content:"";position:absolute;pointer-events:none;z-index:1;
+}
+.festival .print::before {
+  inset:0;
+  background:
+    radial-gradient(ellipse 23% 15% at 4% 0%,#fff9e378,transparent),
+    linear-gradient(121deg,transparent 19%,#fff8e50a 24%,#fff6db32 28%,#fff7de0d 30%,transparent 37%),
+    linear-gradient(122deg,transparent 26%,#fff9e41c 27%,transparent 27.6%),
+    radial-gradient(ellipse 45% 27% at 95% 23%,#e3efff24,transparent),
+    linear-gradient(116deg,#ffebc844 1%,#ffebc81c 28%,#fff4db09 44%,#f8d4a119 69%,#ffcfb416);
+  box-shadow:inset 2px 2px 3px #fff7,inset -2px -1px 6px #ffefce36;
+}
+/* Broken, soft traces at the grip and near the glossy top edge. */
 .festival .print::after {
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(116deg,#ffebc847 1%,#ffebc81c 28%,#fff4db09 44%,#f8d4a119 69%,#ffcfb416);
-  box-shadow:inset 0 0 5px #fff4;
+  inset:-15%;transform:rotate(-19deg);filter:blur(1.1px);
+  background:
+    repeating-radial-gradient(ellipse 43px 63px at 47% 37%,#fff2d93d 0 1px,transparent 2px 5px) left center / 50% 100% no-repeat,
+    repeating-radial-gradient(ellipse 50px 72px at 45% 39%,#fff7e538 0 1px,transparent 2px 5.5px) right center / 50% 100% no-repeat,
+    #fff5d71a;
+  mask-image:
+    radial-gradient(ellipse 49px 70px at 24% 38%,#000b,transparent),
+    radial-gradient(ellipse 25px 61px at 20% 41%,#0007,transparent),
+    radial-gradient(ellipse 64px 45px at 72% 39%,#0009,transparent);
 }
 .festival .credit {
   position:absolute;left:0;right:0;bottom:0;display:flex;align-items:end;
