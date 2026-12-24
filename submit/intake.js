@@ -1,5 +1,5 @@
 'use strict';
-const endpoint = ''; // Set only after the private Apps Script deployment is authorized.
+const endpoint = 'https://script.google.com/macros/s/AKfycbwaRW4fGPJlFlzNLhSpuIuxYNSaBs9HLxw59lQ16iylZYCGKeC7X5D1i_PGZPt4yghB/exec';
 const form = document.querySelector('#intake');
 const fields = form.querySelector('fieldset');
 const statusBox = form.querySelector('output');
@@ -39,7 +39,7 @@ form.onsubmit=async event=>{
     for(let i=files.length-1;i>=0;i--){
       message(i?'Uploading artwork…':'Uploading your track. Keep this page open…');
       const url=new URL(result.links[i]);
-      if(url.protocol!=='https:'||!url.hostname.endsWith('.dropboxusercontent.com')) throw Error();
+      if(url.protocol!=='https:'||!['content.dropboxapi.com','dl.dropboxusercontent.com'].includes(url.hostname)) throw Error();
       const uploaded=await fetch(url,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/octet-stream'},body:files[i]});
       if(!uploaded.ok) throw Error();
     }

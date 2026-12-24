@@ -3,7 +3,7 @@ const p={INVITE:'x'.repeat(32)}, requests=[];
 const ctx={PropertiesService:{getScriptProperties:()=>({getProperty:k=>p[k],setProperties:o=>Object.assign(p,o)})},
   LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},Utilities:{getUuid:()=>require('node:crypto').randomUUID()},
   ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({setMimeType:()=>JSON.parse(s)})},
-  UrlFetchApp:{fetch:(url,opts)=>{requests.push({url,opts});return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({access_token:'mock',link:'https://dl.dropboxusercontent.com/mock'})}}}};
+  UrlFetchApp:{fetch:(url,opts)=>{requests.push({url,opts});return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({access_token:'mock',link:'https://content.dropboxapi.com/mock'})}}}};
 vm.runInNewContext(fs.readFileSync(__dirname+'/intake.gs','utf8'),ctx);
 const d={artist:'Test/..',track:'Song',drop:'01:23',contact:'@test',permission:true,files:[{ext:'wav',size:120000000}]};
 const submit=o=>ctx.doPost({postData:{contents:JSON.stringify(o)}});
@@ -15,7 +15,7 @@ const ui={location:{hash:'#'+p.INVITE},URL,document:{querySelector:s=>s==='outpu
  if(url==='mock')return {json:()=>submit(JSON.parse(req.body))};
  files.push(req.body.name);return {ok:true}
 }};
-vm.runInNewContext(fs.readFileSync(__dirname+'/../submit/intake.js','utf8').replace("endpoint = ''","endpoint = 'mock'"),ui);
+vm.runInNewContext(fs.readFileSync(__dirname+'/../submit/intake.js','utf8').replace(/endpoint = '[^']*'/,"endpoint = 'mock'"),ui);
 (async()=>{
  await form.onsubmit({preventDefault(){}});
  assert.match(output.textContent,/Drop received/);
