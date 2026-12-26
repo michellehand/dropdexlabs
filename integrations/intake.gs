@@ -26,6 +26,15 @@ function out(obj){return ContentService.createTextOutput(JSON.stringify(obj)).se
 function slug(s){
   return s.normalize('NFKC').replace(/[^\p{L}\p{N} _-]/gu,' ').trim().replace(/\s+/g,' ').slice(0,50)||'Untitled';
 }
+function submissionNames_(d){
+  const clean=s=>s.normalize('NFKC').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/\s+/g,' ').trim().replace(/^[. ]+|[. ]+$/g,'')||'Untitled';
+  const artist=clean(d.artist).replace(/ - /g,'-');
+  const title=clean(d.track.replace(/\s*\(Original Mix\)\s*$/i,''));
+  let stem=artist+' - '+title;
+  // Leave room for extensions on filesystems with a 255-byte component limit.
+  while(encodeURIComponent(stem).replace(/%../g,'x').length>245) stem=Array.from(stem).slice(0,-1).join('');
+  return d.files.map(f=>stem.trim()+'.'+f.ext);
+}
 function validate(d){
   return d.permission===true && ['custom','collab'].includes(d.project) &&
     d.reviewed===d.project+'-draft-v1' && ['fingerprint','both'].includes(d.style) &&
@@ -66,7 +75,7 @@ function doPost(e){
       return JSON.parse(res.getContentText());
     }
     const intake={email:d.email,instagram:d.instagram,project:d.project,style:d.style,artworkAddonUsd:d.style==='both'?20:0,reviewed:d.reviewed,reviewedAt:now};
-    const names=d.files.map((f,i)=>(i?'artwork':'track')+'.'+f.ext);
+    const names=submissionNames_(d);
     const links=names.map(name=>api('get_temporary_upload_link',{commit_info:{path:path+'/'+name,mode:'add',autorename:false},duration:3600}).link);
     api('upload',{path:path+'/submission.json',mode:'add'},JSON.stringify({id,received:now,artist:d.artist,track:d.track,...intake,drop:d.drop,files:names,permission:'Private storage, analysis and card preview only. Ask before publishing.'},null,2));
     // Do not notify on link creation. Only the server can mark a project complete.

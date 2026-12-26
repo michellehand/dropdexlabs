@@ -29,8 +29,11 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/../submit/intake.js','utf8').repl
  assert.match(output.textContent,/Drop received/);
  assert.deepEqual(files,['cover.jpg','track.wav']);
  const path=JSON.parse(requests[1].opts.payload).commit_info.path;
- assert.match(path,/^\/DropDex Songs\/Test\/Song - .*\/track.wav$/);
+ assert.match(path,/^\/DropDex Songs\/Test\/Song - .*\/Test_ - Song.wav$/);
  const metadata=JSON.parse(requests[3].opts.payload);
+ assert.deepEqual(metadata.files,['Test_ - Song.wav','Test_ - Song.jpg']);
+ assert.deepEqual(Array.from(ctx.submissionNames_({...pair,artist:'POINDXTR, Dreamzz',track:'Atomic (Original Mix)'})),['POINDXTR, Dreamzz - Atomic.wav','POINDXTR, Dreamzz - Atomic.jpg']);
+ assert.equal(ctx.submissionNames_({...d,artist:'Artist',track:'Song (VIP Remix)'})[0],'Artist - Song (VIP Remix).wav');
  assert.equal(metadata.drop,'01:23');
  assert.equal(metadata.email,d.email);
  assert.equal(metadata.instagram,'test');
