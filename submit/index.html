@@ -38,27 +38,24 @@ dialog button{width:90%;margin:12px 5%}dialog article p:first-of-type b{color:#7
 <aside><small>YOUR MUSIC STAYS YOURS</small>
 <p>We measure the sound with audio math. We never train AI on your music. We’ll ask before sharing anything publicly.</p>
 <p>Questions? <a href="mailto:archivist@dropdexlabs.com">archivist@dropdexlabs.com</a></p></aside></header>
-<form id="intake"><fieldset disabled><legend>PRODUCER SUBMISSION</legend>
+<form id="intake"><fieldset disabled><legend>CUSTOM DIGITAL CARD</legend>
 <label>Artist or project name<input name="artist" maxlength="80" required></label>
 <label>Email address <span>· required for follow-up</span><input type="email" name="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required pattern=".+@.+[.].+" title="Enter your full email address"></label>
 <label>Instagram handle <span>· optional</span><input name="instagram" autocapitalize="none" spellcheck="false" placeholder="@yourhandle" maxlength="31" pattern="@?[A-Za-z0-9._]{1,30}" title="Use your handle with or without @"></label>
-<label>Project type<select name="project" required><option value="">Choose a project</option><option value="collab">Artist collaboration</option><option value="custom">Custom digital card</option></select></label>
 <label>Track title<input name="track" maxlength="100" required></label>
 <label>Drop time <span>· minutes and seconds in this file</span><input name="drop" required pattern="[0-9]{1,3}:[0-5][0-9]" placeholder="01:24" title="Use minutes and seconds, like 01:24"></label>
 <label>Full track <span>· WAV, MP3 or FLAC, up to 145 MB</span><span class="filename" id="musicName">Name your file <code>Artist - Track Title.wav</code><br>Use a space on each side of the hyphen. Separate artists with commas and keep remix names in the title. Keep your file’s original extension.</span><input aria-describedby="musicName" name="song" type="file" required accept=".wav,.mp3,.flac"></label>
 <section class="editions" aria-label="Card editions">
 <strong>Frequency Fingerprint <small>Included</small></strong>
-<p>Every drop gets a card with a visual made from its sound.</p>
+<p>We turn the energy across your drop’s frequencies into a visual unique to that moment. Your card includes this artwork.</p>
 <label class="check"><input type="checkbox" name="addArtwork" value="yes">Add an Artwork Edition <b>+$20 USD per drop</b></label>
 <p>Get both versions of this drop. One features its frequency fingerprint, the other features your artwork. Payment happens separately.</p>
 <label hidden>Upload your artwork <span>· required · JPG, PNG or WEBP, up to 15 MB</span><span class="filename" id="artName">Match the music filename, e.g. <code>Artist - Track Title.png</code><br>Leave off “(Original Mix)” and keep your image’s original extension.</span><input aria-describedby="artName" name="art" type="file" disabled accept=".jpg,.jpeg,.png,.webp"></label>
 </section>
-<details open><summary>Review the agreements</summary>
-<p>Read the draft for your project. Checking the box confirms review only. Signing, payment and permission for public use are separate steps.</p>
+<details open><summary>Agreement drafts · optional reading</summary>
+<p>These drafts are for information only and haven’t been reviewed by an IP attorney. Submitting your drop doesn’t sign either agreement or authorize public use.</p>
 <a href="collab-draft-v1.html" target="_blank" rel="noopener">Artist Collaboration Agreement ↗</a><br>
 <a href="custom-draft-v1.html" target="_blank" rel="noopener">Custom Digital Card Agreement ↗</a></details>
-<label class="check" hidden><input type="checkbox" name="collab" disabled> I’ve reviewed the Artist Collaboration Agreement (draft 01).</label>
-<label class="check" hidden><input type="checkbox" name="custom" disabled> I’ve reviewed the Custom Digital Card Agreement (draft 01).</label>
 <label class="check"><input type="checkbox" name="permission" required> I have permission to submit these files and let DropDex store them in Dropbox, analyze the audio and create private card previews.</label>
 <button>Submit my drop ↗</button></fieldset><output role="status" aria-live="polite"></output></form>
-</main><dialog aria-label="Agreement review"><button type="button" autofocus>Back to form ×</button><article tabindex="0"></article></dialog><script src="intake.js?v=review3"></script></body></html>
+</main><dialog aria-label="Agreement review"><button type="button" autofocus>Back to form ×</button><article tabindex="0"></article></dialog><script src="intake.js?v=card4"></script></body></html>

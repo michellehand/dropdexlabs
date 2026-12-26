@@ -15,13 +15,6 @@ if(endpoint && invite.length >= 24) {
 
 function syncFields(){
   const inputs=form.elements;
-  for(const kind of ['collab','custom']){
-    const box=inputs.namedItem(kind), active=inputs.project.value===kind;
-    box.disabled=!active;
-    box.required=active;
-    box.parentElement.hidden=!active;
-    if(!active) box.checked=false;
-  }
   const addArtwork=inputs.addArtwork.checked;
   inputs.art.required=addArtwork;
   inputs.art.disabled=!addArtwork;
@@ -75,11 +68,12 @@ form.onsubmit=async event=>{
   const addArtwork=data.has('addArtwork');
   if(addArtwork&&!art?.name) return message('Upload your artwork or uncheck the Artwork Edition.',true);
   const files=addArtwork?[song,art]:[song];
-  const info=Object.fromEntries(['artist','track','email','project','drop'].map(k=>[k,data.get(k).trim()]));
+  const info=Object.fromEntries(['artist','track','email','drop'].map(k=>[k,data.get(k).trim()]));
   if(Object.values(info).some(v=>!v)) return message('Please complete the required fields.',true);
   info.instagram=data.get('instagram').trim().replace(/^@/,'');
-  info.reviewed=data.has(info.project)?info.project+'-draft-v1':'';
-  if(!info.reviewed||!data.has('permission')) return message('Review the project draft and confirm preview permission.',true);
+  if(!data.has('permission')) return message('Confirm permission for a private preview.',true);
+  // Keep contact details available during the web app rollout.
+  info.contact=[info.email,info.instagram?'@'+info.instagram:'',addArtwork?'Artwork +$20':'Fingerprint'].filter(Boolean).join(' · ').slice(0,140);
   info.style=addArtwork?'both':'fingerprint';
   info.artworkAddonAccepted=addArtwork;
   if(!/\.(wav|mp3|flac)$/i.test(song.name)||!song.size||song.size>145000000)
