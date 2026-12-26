@@ -13,13 +13,32 @@ if(endpoint && invite.length >= 24) {
   message('');
 } else message('Open the full invitation link from DropDex to upload.',true);
 
+function syncFields(){
+  const inputs=form.elements;
+  for(const kind of ['collab','custom']){
+    const box=inputs.namedItem(kind), active=inputs.project.value===kind;
+    box.disabled=!active;
+    box.required=active;
+    box.parentElement.hidden=!active;
+    if(!active) box.checked=false;
+  }
+  inputs.art.required=inputs.namedItem('style').value!=='fingerprint';
+  document.querySelector('#artHint').textContent=(inputs.art.required?'· required':'· optional')+' · JPG, PNG or WEBP, up to 15 MB';
+}
+form.addEventListener('change',syncFields);
+syncFields();
+
 form.onsubmit=async event=>{
   event.preventDefault();
   const data=new FormData(form);
   const song=data.get('song'), art=data.get('art');
   const files=art.name?[song,art]:[song];
-  const info=Object.fromEntries(['artist','track','contact','drop'].map(k=>[k,data.get(k).trim()]));
+  const info=Object.fromEntries(['artist','track','email','project','style','drop'].map(k=>[k,data.get(k).trim()]));
   if(Object.values(info).some(v=>!v)) return message('Please complete the required fields.',true);
+  info.instagram=data.get('instagram').trim().replace(/^@/,'');
+  info.reviewed=data.has(info.project)?info.project+'-draft-v1':'';
+  if(!info.reviewed||!data.has('permission')) return message('Review the project draft and confirm preview permission.',true);
+  if(info.style!=='fingerprint'&&!art.name) return message('Upload artwork for this preview style.',true);
   if(!/\.(wav|mp3|flac)$/i.test(song.name)||!song.size||song.size>145000000)
     return message('Choose a WAV, MP3 or FLAC file up to 145 MB.',true);
   if(art.name&&(!/\.(png|jpe?g|webp)$/i.test(art.name)||!art.size||art.size>15000000))
@@ -45,7 +64,7 @@ form.onsubmit=async event=>{
     }
     form.reset();
     fields.hidden=true;
-    message('Drop received! Your reference is '+id+'. We’ll follow up using the contact you provided.');
+    message('Drop received! Your reference is '+id+'. We’ll follow up by email.');
   }catch{
     fields.disabled=false;
     message('Upload could not be confirmed. '+(id?'Reference '+id+'. ':'')+'Please check your connection or DM DropDex for help.',true);

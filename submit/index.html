@@ -13,13 +13,14 @@ p{color:#c4cec5;max-width:36ch}aside{padding:20px 0;border-top:1px solid #444f45
 form{background:#1b211b;border:1px solid #414a40;padding:clamp(18px,3vw,38px);border-radius:12px;min-width:0}
 fieldset{border:none;margin:0;padding:0;min-width:0}legend{color:#7cff2b;padding:0}
 label{display:block;margin-top:16px;font-weight:600}input,button{font:inherit}
-input:not([type=checkbox]){width:100%;min-width:0;border:1px solid #526052;border-radius:5px;background:#101411;color:inherit;padding:11px;margin-top:5px;font-weight:400}
+select,input:not([type=checkbox]){width:100%;min-width:0;border:1px solid #526052;border-radius:5px;background:#101411;color:inherit;padding:11px;margin-top:5px;font-weight:400}
 input[type=file]{font-size:14px}input::file-selector-button{background:#344034;color:white;padding:8px;border:none;margin-right:10px;border-radius:3px}
 input:focus-visible,button:focus-visible{outline:2px solid #7cff2b;outline-offset:2px}
 span,.check{font-size:14px;color:#bac6b9;font-weight:400}input[type=checkbox]{accent-color:#7cff2b;width:17px;height:17px;vertical-align:middle}
 button{margin-top:22px;width:100%;padding:14px;font-weight:bold;background:#7cff2b;color:#101411;border:0;border-radius:6px;cursor:pointer}
 button:disabled{opacity:.55;cursor:default}output{display:block;margin-top:12px}output.error{color:#ffbaad}
 @media(max-width:740px){main{display:block;padding:20px 5%}h1{margin:20px 0 14px;font-size:56px}em{display:inline}aside{margin-top:10px;padding:12px 0}p{max-width:none}}
+select{font:inherit}.check a,details a{text-decoration:underline;letter-spacing:0}details{margin:22px 0 10px;border-top:1px solid #526052;padding-top:14px;font-size:14px}summary{cursor:pointer;color:#7cff2b}details p{max-width:none}.check{padding-left:27px;position:relative}.check input{position:absolute;left:0;top:2px;margin:0}input,select{box-sizing:border-box}select{font-size:16px}fieldset[hidden],[hidden]{display:none!important}
 </style></head><body>
 <main><header><a href="/"><img src="/assets/logos/dropdex-logo.png" alt="DropDex home" width="1735" height="907"></a>
 <h1>Send us <em>your drop.</em></h1>
@@ -29,11 +30,20 @@ button:disabled{opacity:.55;cursor:default}output{display:block;margin-top:12px}
 <p>Questions? <a href="mailto:archivist@dropdexlabs.com">archivist@dropdexlabs.com</a></p></aside></header>
 <form id="intake"><fieldset disabled><legend>PRODUCER SUBMISSION</legend>
 <label>Artist or project name<input name="artist" maxlength="80" required></label>
-<label>Instagram handle <span>or email</span><input name="contact" placeholder="@yourhandle" maxlength="140" required></label>
+<label>Email address <span>· required for follow-up</span><input type="email" name="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required pattern=".+@.+[.].+" title="Enter your full email address"></label>
+<label>Instagram handle <span>· optional</span><input name="instagram" autocapitalize="none" spellcheck="false" placeholder="@yourhandle" maxlength="31" pattern="@?[A-Za-z0-9._]{1,30}" title="Use your handle with or without @"></label>
+<label>Project type<select name="project" required><option value="">Choose a project</option><option value="collab">Artist collaboration</option><option value="custom">Custom digital card</option></select></label>
 <label>Track title<input name="track" maxlength="100" required></label>
 <label>Drop time <span>· minutes and seconds in this file</span><input name="drop" required pattern="[0-9]{1,3}:[0-5][0-9]" placeholder="01:24" title="Use minutes and seconds, like 01:24"></label>
 <label>Full track <span>· WAV, MP3 or FLAC, up to 145 MB</span><input name="song" type="file" required accept=".wav,.mp3,.flac"></label>
-<label>Artwork <span>· optional JPG, PNG or WEBP, up to 15 MB</span><input name="art" type="file" accept=".jpg,.jpeg,.png,.webp"></label>
-<label class="check"><input type="checkbox" name="permission" required> I have permission to submit these files and let DropDex store them in Dropbox, analyze the audio and create a private card preview.</label>
+<label>Preview style<select name="style" required><option value="fingerprint">Frequency fingerprint</option><option value="artwork">Artist artwork</option><option value="both">Both · two previews of this drop</option></select></label>
+<label>Artwork <span id="artHint">· optional for fingerprint previews · JPG, PNG or WEBP, up to 15 MB</span><input name="art" type="file" accept=".jpg,.jpeg,.png,.webp"></label>
+<details open><summary>Review the agreements</summary>
+<p>Read the draft for your project. Checking the box confirms review only. Signing, payment and permission for public use are separate steps.</p>
+<a href="collab-draft-v1.html" target="_blank" rel="noopener">Artist Collaboration Agreement ↗</a><br>
+<a href="custom-draft-v1.html" target="_blank" rel="noopener">Custom Digital Card Agreement ↗</a></details>
+<label class="check" hidden><input type="checkbox" name="collab" disabled> I’ve reviewed the Artist Collaboration Agreement (draft 01).</label>
+<label class="check" hidden><input type="checkbox" name="custom" disabled> I’ve reviewed the Custom Digital Card Agreement (draft 01).</label>
+<label class="check"><input type="checkbox" name="permission" required> I have permission to submit these files and let DropDex store them in Dropbox, analyze the audio and create private card previews.</label>
 <button>Submit my drop ↗</button></fieldset><output role="status" aria-live="polite">Checking invitation…</output></form>
-</main><script src="intake.js"></script></body></html>
+</main><script src="intake.js?v=review1"></script></body></html>

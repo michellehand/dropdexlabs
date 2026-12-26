@@ -27,8 +27,13 @@ function slug(s){
   return s.normalize('NFKC').replace(/[^\p{L}\p{N} _-]/gu,' ').trim().replace(/\s+/g,' ').slice(0,50)||'Untitled';
 }
 function validate(d){
-  return d.permission===true && [d.artist,d.track,d.contact].every((s,i)=>typeof s==='string'&&s.trim()&&s.length<=[80,100,140][i]&&!/[\x00-\x1f]/.test(s)) &&
+  return d.permission===true && ['custom','collab'].includes(d.project) &&
+    d.reviewed===d.project+'-draft-v1' && ['fingerprint','artwork','both'].includes(d.style) &&
+    typeof d.email==='string' && /^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$/.test(d.email) &&
+    typeof d.instagram==='string' && /^[a-zA-Z0-9._]{0,30}$/.test(d.instagram) &&
+    [d.artist,d.track,d.email].every((s,i)=>typeof s==='string'&&s.trim()&&s.length<=[80,100,254][i]&&!/[\x00-\x1f]/.test(s)) &&
     typeof d.drop==='string'&&/^\d{1,3}:[0-5]\d$/.test(d.drop)&&Array.isArray(d.files)&&[1,2].includes(d.files.length)&&
+    (d.style==='fingerprint'||d.files.length===2) &&
     d.files.every((f,i)=>typeof f.ext==='string'&&(i?/^(jpg|jpeg|webp|png)$/:/^(wav|mp3|flac)$/).test(f.ext)&&Number.isSafeInteger(f.size)&&f.size>0&&f.size<=(i?15000000:145000000));
 }
 function reserve(){
@@ -60,12 +65,13 @@ function doPost(e){
       if(res.getResponseCode()!==200)throw Error('Dropbox request failed');
       return JSON.parse(res.getContentText());
     }
+    const intake={email:d.email,instagram:d.instagram,project:d.project,style:d.style,reviewed:d.reviewed,reviewedAt:now};
     const names=d.files.map((f,i)=>(i?'artwork':'track')+'.'+f.ext);
     const links=names.map(name=>api('get_temporary_upload_link',{commit_info:{path:path+'/'+name,mode:'add',autorename:false},duration:3600}).link);
-    api('upload',{path:path+'/submission.json',mode:'add'},JSON.stringify({id,received:now,artist:d.artist,track:d.track,contact:d.contact,drop:d.drop,files:names,permission:'Private storage, analysis and card preview only. Ask before publishing.'},null,2));
+    api('upload',{path:path+'/submission.json',mode:'add'},JSON.stringify({id,received:now,artist:d.artist,track:d.track,...intake,drop:d.drop,files:names,permission:'Private storage, analysis and card preview only. Ask before publishing.'},null,2));
     // Do not notify on link creation. Only the server can mark a project complete.
     props().setProperty('intake_'+id,JSON.stringify({id,path,now,names,sizes:d.files.map(f=>f.size),
-      artist:d.artist,track:d.track,contact:d.contact,drop:d.drop}));
+      artist:d.artist,track:d.track,...intake,drop:d.drop}));
     return out({id,links});
   }catch(err){return out({})}
 }
@@ -95,13 +101,18 @@ function project_(j,link){
   const existing=findProject_(link);
   if(existing)return existing.url;
   const rich=content=>[{type:'text',text:{content}}];
-  const details=['Submission '+j.id+' · '+j.now,'Contact • '+j.contact,'Drop time • '+j.drop,
+  const details=['Submission '+j.id+' · '+j.now,...intakeLines_(j),'Drop time • '+j.drop,
     'Files • '+j.names.join(', '),'Private preview approved. Obtain separate permission before public use.'];
   return notion_('pages',{parent:{type:'data_source_id',data_source_id:collabsSource},properties:{
     Project:{title:rich(j.artist+' — '+j.track)},Producer:{rich_text:rich(j.artist)},Track:{rich_text:rich(j.track)},
     Stage:{select:{name:'In progress'}},'Usage permission':{select:{name:'Pending'}},
     'Asset link':{url:link},'Next step':{rich_text:rich('Review the drop at '+j.drop+' and send a private preview.')}
   },children:details.map(s=>({object:'block',type:'paragraph',paragraph:{rich_text:rich(s)}}))}).url;
+}
+function intakeLines_(j){
+  if(!j.email)return ['Contact • '+j.contact];
+  return ['Email • '+j.email,...(j.instagram?['Instagram • @'+j.instagram]:[]),
+    'Preview • '+j.style,'Draft reviewed only • '+j.reviewed+' · '+j.reviewedAt];
 }
 function processIntake(){
   const lock=LockService.getUserLock();
@@ -128,7 +139,7 @@ function processIntake(){
           catch(err){console.warn('Notion sync pending '+j.id);failed++}
         }
         if(!j.sent){
-          const body=[j.artist+' — '+j.track,'Drop time • '+j.drop,'Reference • '+j.id,'',
+          const body=[j.artist+' — '+j.track,...intakeLines_(j),'Drop time • '+j.drop,'Reference • '+j.id,'',
             'Dropbox',link,'',j.page?'Producer Collabs':'Notion sync pending',j.page||'',
             '','Private preview only. Ask before sharing publicly.'].join('\n');
           MailApp.sendEmail('archivist@dropdexlabs.com','DropDex submission • '+j.id,body);
