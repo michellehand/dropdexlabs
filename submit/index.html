@@ -21,6 +21,12 @@ button{margin-top:22px;width:100%;padding:14px;font-weight:bold;background:#7cff
 button:disabled{opacity:.55;cursor:default}output{display:block;margin-top:12px}output.error{color:#ffbaad}
 @media(max-width:740px){main{display:block;padding:20px 5%}h1{margin:20px 0 14px;font-size:56px}em{display:inline}aside{margin-top:10px;padding:12px 0}p{max-width:none}}
 select{font:inherit}.check a,details a{text-decoration:underline;letter-spacing:0}details{margin:22px 0 10px;border-top:1px solid #526052;padding-top:14px;font-size:14px}summary{cursor:pointer;color:#7cff2b}details p{max-width:none}.check{padding-left:27px;position:relative}.check input{position:absolute;left:0;top:2px;margin:0}input,select{box-sizing:border-box}select{font-size:16px}fieldset[hidden],[hidden]{display:none!important}
+details a{display:inline-block;padding:9px 0}
+dialog{background:#101411;color:#eff5ec;border:1px solid #526052;border-radius:12px;padding:0;width:min(92vw,720px);overflow:hidden}
+dialog::backdrop{background:#000b}body:has(dialog[open]){overflow:hidden}
+dialog article{height:65vh;height:65dvh;overflow:auto;overscroll-behavior:contain;padding:20px 6%;overflow-wrap:anywhere}
+dialog h1{font-size:clamp(32px,6vw,56px);line-height:1}dialog p{max-width:none}dialog h2{font-size:21px;border-top:1px solid #526052;padding-top:18px}
+dialog button{width:90%;margin:12px 5%}dialog article p:first-of-type b{color:#7cff2b}
 </style></head><body>
 <main><header><a href="/"><img src="/assets/logos/dropdex-logo.png" alt="DropDex home" width="1735" height="907"></a>
 <h1>Send us <em>your drop.</em></h1>
@@ -46,4 +52,4 @@ select{font:inherit}.check a,details a{text-decoration:underline;letter-spacing:
 <label class="check" hidden><input type="checkbox" name="custom" disabled> I’ve reviewed the Custom Digital Card Agreement (draft 01).</label>
 <label class="check"><input type="checkbox" name="permission" required> I have permission to submit these files and let DropDex store them in Dropbox, analyze the audio and create private card previews.</label>
 <button>Submit my drop ↗</button></fieldset><output role="status" aria-live="polite">Checking invitation…</output></form>
-</main><script src="intake.js?v=review1"></script></body></html>
+</main><dialog aria-label="Agreement review"><button type="button" autofocus>Back to form ×</button><article tabindex="0"></article></dialog><script src="intake.js?v=review2"></script></body></html>

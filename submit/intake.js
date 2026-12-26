@@ -28,6 +28,43 @@ function syncFields(){
 form.addEventListener('change',syncFields);
 syncFields();
 
+function setupAgreementReader() {
+  const reader = document.querySelector('dialog');
+  if (!reader?.showModal) return;
+  const article = reader.querySelector('article');
+  reader.querySelector('button').onclick = () => reader.close();
+  let current;
+  reader.addEventListener('close', () => current?.abort());
+  for (const link of form.querySelectorAll('details a')) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.textContent = link.textContent.replace(' ↗', '');
+    link.addEventListener('click', async event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const {signal} = current = new AbortController();
+      article.textContent = 'Loading agreement…';
+      reader.showModal();
+      article.scrollTop = 0;
+      try {
+        const response = await fetch(link.href, {signal});
+        if (!response.ok) throw new Error('Draft unavailable');
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const draft = doc.querySelector('main');
+        if (draft?.querySelector('h1')?.textContent !== link.textContent) throw new Error('Unexpected draft');
+        draft.querySelector('[data-standalone]')?.remove();
+        if (!signal.aborted) article.replaceChildren(...draft.children);
+      } catch {
+        if (signal.aborted) return;
+        const fallback = link.cloneNode(true);
+        fallback.removeAttribute('aria-haspopup');
+        fallback.textContent = 'Open the draft in a new tab ↗';
+        article.replaceChildren('Couldn’t load the agreement here. ', fallback);
+      }
+    });
+  }
+}
+setupAgreementReader();
+
 form.onsubmit=async event=>{
   event.preventDefault();
   const data=new FormData(form);
