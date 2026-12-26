@@ -22,8 +22,11 @@ function syncFields(){
     box.parentElement.hidden=!active;
     if(!active) box.checked=false;
   }
-  inputs.art.required=inputs.namedItem('style').value!=='fingerprint';
-  document.querySelector('#artHint').textContent=(inputs.art.required?'· required':'· optional')+' · JPG, PNG or WEBP, up to 15 MB';
+  const addArtwork=inputs.addArtwork.checked;
+  inputs.art.required=addArtwork;
+  inputs.art.disabled=!addArtwork;
+  inputs.art.parentElement.hidden=!addArtwork;
+  if(!addArtwork) inputs.art.value='';
 }
 form.addEventListener('change',syncFields);
 syncFields();
@@ -69,16 +72,19 @@ form.onsubmit=async event=>{
   event.preventDefault();
   const data=new FormData(form);
   const song=data.get('song'), art=data.get('art');
-  const files=art.name?[song,art]:[song];
-  const info=Object.fromEntries(['artist','track','email','project','style','drop'].map(k=>[k,data.get(k).trim()]));
+  const addArtwork=data.has('addArtwork');
+  if(addArtwork&&!art?.name) return message('Upload your artwork or uncheck the Artwork Edition.',true);
+  const files=addArtwork?[song,art]:[song];
+  const info=Object.fromEntries(['artist','track','email','project','drop'].map(k=>[k,data.get(k).trim()]));
   if(Object.values(info).some(v=>!v)) return message('Please complete the required fields.',true);
   info.instagram=data.get('instagram').trim().replace(/^@/,'');
   info.reviewed=data.has(info.project)?info.project+'-draft-v1':'';
   if(!info.reviewed||!data.has('permission')) return message('Review the project draft and confirm preview permission.',true);
-  if(info.style!=='fingerprint'&&!art.name) return message('Upload artwork for this preview style.',true);
+  info.style=addArtwork?'both':'fingerprint';
+  info.artworkAddonAccepted=addArtwork;
   if(!/\.(wav|mp3|flac)$/i.test(song.name)||!song.size||song.size>145000000)
     return message('Choose a WAV, MP3 or FLAC file up to 145 MB.',true);
-  if(art.name&&(!/\.(png|jpe?g|webp)$/i.test(art.name)||!art.size||art.size>15000000))
+  if(addArtwork&&(!/\.(png|jpe?g|webp)$/i.test(art.name)||!art.size||art.size>15000000))
     return message('Choose a JPG, PNG or WEBP up to 15 MB.',true);
   fields.disabled=true;
   let id='';

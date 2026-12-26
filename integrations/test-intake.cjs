@@ -5,15 +5,20 @@ const ctx={PropertiesService:{getScriptProperties:()=>({getProperty:k=>p[k],setP
   ContentService:{MimeType:{JSON:'json'},createTextOutput:s=>({setMimeType:()=>JSON.parse(s)})},
   UrlFetchApp:{fetch:(url,opts)=>{requests.push({url,opts});return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({access_token:'mock',link:'https://content.dropboxapi.com/mock'})}}}};
 vm.runInNewContext(fs.readFileSync(__dirname+'/intake.gs','utf8'),ctx);
-const d={artist:'Test/..',track:'Song',drop:'01:23',email:'test@example.com',instagram:'',project:'collab',style:'fingerprint',reviewed:'collab-draft-v1',permission:true,files:[{ext:'wav',size:120000000}]};
+const d={artist:'Test/..',track:'Song',drop:'01:23',email:'test@example.com',instagram:'',project:'collab',style:'fingerprint',artworkAddonAccepted:false,reviewed:'collab-draft-v1',permission:true,files:[{ext:'wav',size:120000000}]};
 const submit=o=>ctx.doPost({postData:{contents:JSON.stringify(o)}});
 assert(ctx.validate(d));
+const pair={...d,files:[...d.files,{ext:'jpg',size:12456}]};
+assert(!ctx.validate(pair));
+assert(!ctx.validate({...pair,style:'both'}));
+assert(!ctx.validate({...pair,style:'artwork',artworkAddonAccepted:true}));
+assert(ctx.validate({...pair,style:'both',artworkAddonAccepted:true}));
 for(const bad of [{email:''},{email:'bad'},{email:'me@invalid'},{instagram:'bad handle'},{reviewed:''},{project:'custom'},{style:'both'},{style:'artwork'}])assert(!ctx.validate({...d,...bad}));
 assert(ctx.validate({...d,project:'custom',reviewed:'custom-draft-v1',instagram:'test'}));
 assert(!ctx.validate({...d,drop:'0:60'}));assert(!ctx.validate({...d,permission:false}));assert(!ctx.slug('../test/').includes('/'));
 assert(!submit(d).id);assert.equal(requests.length,0);
-const data={...d,style:'both',collab:true,instagram:'@test',song:{name:'track.wav',size:120000000},art:{name:'cover.jpg',size:12456}};
-const output={classList:{toggle(){}}},fields={},form={elements:{project:{value:'collab'},art:{},namedItem:()=>({parentElement:{}})},addEventListener(){},querySelector:s=>s==='output'?output:fields,reset(){}},files=[];
+const data={...d,addArtwork:true,collab:true,instagram:'@test',song:{name:'track.wav',size:120000000},art:{name:'cover.jpg',size:12456}};
+const output={classList:{toggle(){}}},fields={},form={elements:{project:{value:'collab'},art:{parentElement:{}},addArtwork:{checked:true},namedItem:()=>({parentElement:{}})},addEventListener(){},querySelector:s=>s==='output'?output:fields,reset(){}},files=[];
 const ui={location:{hash:'#'+p.INVITE},URL,document:{querySelector:s=>s==='output'?output:form},FormData:class{get(k){return data[k]}has(k){return !!data[k]}},fetch:async (url,req)=>{
  if(url==='mock')return {json:()=>submit(JSON.parse(req.body))};
  files.push(req.body.name);return {ok:true}
@@ -31,7 +36,16 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/../submit/intake.js','utf8').repl
  assert.equal(metadata.instagram,'test');
  assert.equal(metadata.reviewed,d.reviewed);
  assert.equal(metadata.style,'both');
+ assert.equal(metadata.artworkAddonUsd,20);
+ assert.match(ctx.intakeLines_(metadata).join(' '),/\$20 USD/);
  assert.deepEqual(ctx.intakeLines_(metadata),ctx.intakeLines_(JSON.parse(p['intake_'+output.textContent.split('reference is ')[1].split('.')[0]])));
  assert.notEqual(submit({...d,invite:p.INVITE}).id,output.textContent.split('reference is ')[1].split('.')[0]);
+ data.addArtwork=false;data.art=null;form.elements.addArtwork.checked=false;ui.syncFields();
+ assert.equal(form.elements.art.disabled,true);
+ await form.onsubmit({preventDefault(){}});
+ assert.deepEqual(files,['cover.jpg','track.wav','track.wav']);
+ const basic=JSON.parse(requests.at(-1).opts.payload);
+ assert.equal(basic.artworkAddonUsd,0);
+ assert.equal(basic.style,'fingerprint');
  console.log('Mock upload, routing, repeat submission, invitation and validation tests passed')
 })();
