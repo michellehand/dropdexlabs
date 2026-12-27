@@ -3,15 +3,34 @@ const endpoint = 'https://script.google.com/macros/s/AKfycbwaRW4fGPJlFlzNLhSpuIu
 const form = document.querySelector('#intake');
 const fields = form.querySelector('fieldset');
 const statusBox = form.querySelector('output');
-const invite = location.hash.slice(1);
+let invite = '';
+const access = document.querySelector('#access');
+const recover = document.querySelector('#recover');
+const code = document.querySelector('#inviteCode');
+const unlock = document.querySelector('#unlock');
 function message(text, error=false) {
   statusBox.classList.toggle('error',error);
   statusBox.textContent=text;
 }
-if(endpoint && invite.length >= 24) {
-  fields.disabled=false;
-  message('');
-} else message('Open the full invitation link from DropDex to upload.',true);
+function readInvite(value) {
+  if (invite) return;
+  const token = value.trim().split('#').pop().trim();
+  if (!/^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-z0-9_-]{24,128})$/i.test(token)) {
+    access.textContent = 'Your invitation link is incomplete. Copy the full link from the original email, including the part after #.';
+    recover.hidden = false;
+    return;
+  }
+  invite = token;
+  code.value = '';
+  access.hidden = recover.hidden = true;
+  fields.disabled = fields.hidden = false;
+}
+unlock.onclick = () => readInvite(code.value);
+code.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); readInvite(code.value); }
+});
+window.addEventListener('hashchange', () => readInvite(location.hash));
+readInvite(location.hash);
 
 function syncFields(){
   const inputs=form.elements;
@@ -63,6 +82,7 @@ setupAgreementReader();
 
 form.onsubmit=async event=>{
   event.preventDefault();
+  if (!invite || fields.disabled) return;
   const data=new FormData(form);
   const song=data.get('song'), art=data.get('art');
   const addArtwork=data.has('addArtwork');
@@ -89,7 +109,10 @@ form.onsubmit=async event=>{
       files:files.map(f=>({ext:f.name.split('.').pop().toLowerCase(),size:f.size}))
     })});
     const result=await response.json();
-    if(!result.id||result.links?.length!==files.length) throw Error();
+    if(!result.id||result.links?.length!==files.length) {
+      fields.disabled=false;
+      return message('Couldn’t start the upload. Check your full invitation link and try again, or contact archivist@dropdexlabs.com. No files were sent.',true);
+    }
     id=result.id;
     // Write the required song last so artwork failures never look like a complete submission.
     for(let i=files.length-1;i>=0;i--){

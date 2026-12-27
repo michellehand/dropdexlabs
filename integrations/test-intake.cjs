@@ -18,12 +18,27 @@ assert(ctx.validate({...d,instagram:'test'}));
 assert(!ctx.validate({...d,drop:'0:60'}));assert(!ctx.validate({...d,permission:false}));assert(!ctx.slug('../test/').includes('/'));
 assert(!submit(d).id);assert.equal(requests.length,0);
 const data={...d,addArtwork:true,instagram:'@test',song:{name:'track.wav',size:120000000},art:{name:'cover.jpg',size:12456}};
-const output={classList:{toggle(){}}},fields={},form={elements:{art:{parentElement:{}},addArtwork:{checked:true},namedItem:()=>({parentElement:{}})},addEventListener(){},querySelector:s=>s==='output'?output:fields,reset(){}},files=[];
-const ui={location:{hash:'#'+p.INVITE},URL,document:{querySelector:s=>s==='output'?output:form},FormData:class{get(k){return data[k]}has(k){return !!data[k]}},fetch:async (url,req)=>{
+const output={classList:{toggle(){}}},fields={disabled:true,hidden:true},form={elements:{art:{parentElement:{}},addArtwork:{checked:true},namedItem:()=>({parentElement:{}})},addEventListener(){},querySelector:s=>s==='output'?output:fields,reset(){}},files=[];
+const controls={'#access':{},'#recover':{},'#inviteCode':{addEventListener(){}},'#unlock':{}};
+let changed;
+const ui={window:{addEventListener:(name,fn)=>changed=fn},location:{hash:''},URL,document:{querySelector:s=>controls[s]|| (s==='output'?output:form)},FormData:class{get(k){return data[k]}has(k){return !!data[k]}},fetch:async (url,req)=>{
  if(url==='mock')return {json:()=>submit(JSON.parse(req.body))};
  files.push(req.body.name);return {ok:true}
 }};
 vm.runInNewContext(fs.readFileSync(__dirname+'/../submit/intake.js','utf8').replace(/endpoint = '[^']*'/,"endpoint = 'mock'"),ui);
+assert(fields.disabled && !controls['#recover'].hidden);
+controls['#inviteCode'].value='https://dropdexlabs.com/submit/';
+controls['#unlock'].onclick();
+assert(fields.disabled);
+if(process.env.TEST_PASTE) {
+  controls['#inviteCode'].value='https://dropdexlabs.com/submit/#'+p.INVITE;
+  controls['#unlock'].onclick();
+  assert.equal(controls['#inviteCode'].value,'');
+} else {
+  ui.location.hash='#'+p.INVITE;
+  changed();
+}
+assert(!fields.disabled && !fields.hidden);
 (async()=>{
  await form.onsubmit({preventDefault(){}});
  assert.match(output.textContent,/Drop received/);
@@ -44,7 +59,7 @@ vm.runInNewContext(fs.readFileSync(__dirname+'/../submit/intake.js','utf8').repl
  assert.match(ctx.intakeLines_(metadata).join(' '),/\$20 USD/);
  assert.deepEqual(ctx.intakeLines_(metadata),ctx.intakeLines_(JSON.parse(p['intake_'+output.textContent.split('reference is ')[1].split('.')[0]])));
  assert.notEqual(submit({...d,invite:p.INVITE}).id,output.textContent.split('reference is ')[1].split('.')[0]);
- data.addArtwork=false;data.art=null;form.elements.addArtwork.checked=false;ui.syncFields();
+ fields.disabled=false; fields.hidden=false; data.addArtwork=false;data.art=null;form.elements.addArtwork.checked=false;ui.syncFields();
  assert.equal(form.elements.art.disabled,true);
  await form.onsubmit({preventDefault(){}});
  assert.deepEqual(files,['cover.jpg','track.wav','track.wav']);
