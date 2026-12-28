@@ -217,6 +217,23 @@ body:has(.dd-viewer[open]){overflow:hidden}
     root.innerHTML = `<section><h1>${title}</h1><p>${message}</p>
       <a class="dd-btn dd-main" href="archive.html#collection">Search the Archive ↗</a></section>`;
   }
+
+  // Every drop shares this template. Keep the timestamp and number even when
+  // a long title or artist list leaves less room for the listening cue.
+  function describeDrop(d, first) {
+    const title = d.track.replace(/( \(feat\. [^)]+\))\1$/i, '$1');
+    const artists = d.artist.replace(/, ([^,]+)$/, ' and $1');
+    const song = `“${title}” by ${artists}`;
+    const moment = `Drop ${d.drop_no} at ${d.drop_time_display}`;
+    const card = `${d.drop_class} card on DropDex`;
+    const intro = `${song} · ${moment}.`;
+    if (first) {
+      const full = `${intro} Listen for ${traits[first]}. Explore the ${card}.`;
+      if (full.length <= 160) return full;
+    }
+    return `${intro} Explore the ${card}.`;
+  }
+
   function render(d, data) {
     const artist = esc(d.artist), track = esc(d.track), code = esc(d.dropdex_id);
     const query = encodeURIComponent(d.artist+' '+d.track);
@@ -229,6 +246,10 @@ body:has(.dd-viewer[open]){overflow:hidden}
     const rows = Object.entries(d).filter(([k]) => !k.endsWith('_path')).map(([key,val]) =>
       `<tr><th scope="row">${esc(key.replaceAll('_',' '))}</th><td>${esc(typeof val==='number'? +val.toFixed(4):val)}</td></tr>`).join('');
     document.title = d.track+' — '+d.artist+' | DropDex';
+    const meta = document.head.querySelector('meta[name="description"]') || document.createElement('meta');
+    meta.name = 'description';
+    meta.content = describeDrop(d, first);
+    if (!meta.isConnected) document.head.append(meta);
     root.innerHTML = `
     <section class="dd-hero">
       <div class="dd-title">
