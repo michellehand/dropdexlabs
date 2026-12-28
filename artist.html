@@ -99,6 +99,34 @@
       return sorted.length ? sorted[0][0] : "--";
     };
 
+    function describeArtist(artist, count, tracks, featured) {
+      const credit = artist.replace(/, ([^,]+)$/, " and $1");
+      const total = count === 1 ? "1 drop" : `${count} drops`;
+      const scope = tracks > 1 ? `${total} across ${tracks} tracks` : total;
+      const intro = `Explore ${scope} by ${credit} on DropDex.`;
+      const fallback = `${intro} Check the power, build and production stats for each drop.`;
+      if (!featured?.track || !featured.drop_class) return fallback;
+
+      const titles = {"Can_t Get Enough":"Can't Get Enough", "don_t stop":"don't stop",
+        "Throwin_ Elbows":"Throwin' Elbows", "Bass Cannon (Flux_s Version)":"Bass Cannon (Flux's Version)"};
+      const track = (Object.hasOwn(titles, featured.track) ? titles[featured.track] : featured.track)
+        .replace(/\s+\(feat\. [^)]+\)/gi, "")
+        .replace(/\s+feat\. [^(]+/i, " ").trim();
+      const time = featured.drop_time_display ? ` at ${featured.drop_time_display}` : "";
+      let description;
+      if (track.includes("_")) {
+        // Keep filename punctuation out of the search preview.
+        description = `${intro} See the ${featured.drop_class} drop${time} and its power, build and production stats.`;
+      } else if (count === 1) {
+        description = `Explore “${track}” by ${credit} on DropDex. See the ${featured.drop_class} drop${time} and its power, build and production stats.`;
+      } else if (tracks === 1) {
+        description = `Compare power, build and production across ${total} in “${track}” by ${credit} on DropDex. Find the top-ranked drop.`;
+      } else {
+        description = `${intro} Start with “${track}”${time} and compare power, build and production.`;
+      }
+      return description.length <= 160 ? description : fallback;
+    }
+
     const renderDropCard = drop => {
       const rank = drop.dropdex_rank_global ?? "--";
       const battleRank = drop.battle_rank ?? "--";
@@ -160,10 +188,11 @@
           return response.json();
         })
         .then(data => {
-          const decodedArtist = decodeURIComponent(artistName);
+          // URLSearchParams already decoded the credit, including literal percent signs.
+          const artistKey = artistName.trim().toLowerCase();
 
           const artistDrops = data.filter(drop =>
-            String(drop.artist).trim().toLowerCase() === decodedArtist.trim().toLowerCase()
+            String(drop.artist).trim().toLowerCase() === artistKey
           );
 
           if (!artistDrops.length) {
@@ -171,7 +200,7 @@
               <section class="page-hero">
                 <div class="kicker">Artist Archive Error</div>
                 <h1>Artist Not Found</h1>
-                <p class="hero-copy">No archive records exist for ${decodedArtist}.</p>
+                <p class="hero-copy">No archive records exist for this artist.</p>
                 <div class="button-row">
                   <a class="button primary" href="archive.html">Return to Archive</a>
                 </div>
@@ -207,6 +236,10 @@
           });
 
           document.title = `${displayArtist} | DropDex Artist Archive`;
+          const meta = document.head.querySelector('meta[name="description"]') || document.createElement("meta");
+          meta.name = "description";
+          meta.content = describeArtist(displayArtist, dropsAnalyzed, tracks, bestDrop);
+          if (!meta.isConnected) document.head.append(meta);
 
           detail.innerHTML = `
             <section class="page-hero">

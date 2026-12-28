@@ -56,4 +56,26 @@ layout: null
     <loc>https://dropdexlabs.com/drop.html?id={{ id | xml_escape }}</loc>
   </url>
   {%- endfor %}
+{% comment %}
+  Match the directory's full artist credit, including collaborations.
+  Encode each name before joining so punctuation cannot split a profile.
+  Liquid url_encode uses + for spaces. Match the archive links instead.
+{% endcomment -%}
+  {%- assign credits = archive | split: '"artist"' -%}
+  {%- capture artist_list -%}
+    {%- for credit in credits offset:1 -%}
+      {%- assign fields = credit | replace: '\"', '&quot;' | split: '"' -%}
+      {%- assign separator = fields[0] | strip -%}
+      {%- assign artist = fields[1] | strip | replace: '&quot;', '"' | replace: '\/', '/' -%}
+      {%- if separator == ':' and artist != '' -%}
+        {{- artist | url_encode | replace: '+', '%20' | replace: '%21', '!' | replace: '%27', "'" | replace: '%28', '(' | replace: '%29', ')' | replace: '%2A', '*' -}}|
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- assign artists = artist_list | split: '|' | uniq | sort -%}
+  {%- for artist in artists %}
+  <url>
+    <loc>https://dropdexlabs.com/artist.html?artist={{ artist | xml_escape }}</loc>
+  </url>
+  {%- endfor %}
 </urlset>
