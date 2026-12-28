@@ -16,6 +16,10 @@ layout: null
   </url>
 
   <url>
+    <loc>https://dropdexlabs.com/artists.html</loc>
+  </url>
+
+  <url>
     <loc>https://dropdexlabs.com/model.html</loc>
     <priority>0.8</priority>
   </url>
@@ -57,7 +61,7 @@ layout: null
   </url>
   {%- endfor %}
 {% comment %}
-  Match the directory's full artist credit, including collaborations.
+  Keep full collaboration URLs and index each member, matching archive-profiles.js.
   Encode each name before joining so punctuation cannot split a profile.
   Liquid url_encode uses + for spaces. Match the archive links instead.
 {% endcomment -%}
@@ -68,7 +72,17 @@ layout: null
       {%- assign separator = fields[0] | strip -%}
       {%- assign artist = fields[1] | strip | replace: '&quot;', '"' | replace: '\/', '/' -%}
       {%- if separator == ':' and artist != '' -%}
-        {{- artist | url_encode | replace: '+', '%20' | replace: '%21', '!' | replace: '%27', "'" | replace: '%28', '(' | replace: '%29', ')' | replace: '%2A', '*' -}}|
+        {%- if artist contains ',' -%}
+          {{- artist | url_encode | replace: '+', '%20' | replace: '%21', '!' | replace: '%27', "'" | replace: '%28', '(' | replace: '%29', ')' | replace: '%2A', '*' -}}|
+        {%- endif -%}
+        {%- assign members = artist | split: ',' -%}
+        {%- for member in members -%}
+          {%- assign name = member | strip -%}
+          {%- if name == 'Boogie T.' -%}{%- assign name = 'Boogie T' -%}{%- endif -%}
+          {%- if name != '' -%}
+            {{- name | url_encode | replace: '+', '%20' | replace: '%21', '!' | replace: '%27', "'" | replace: '%28', '(' | replace: '%29', ')' | replace: '%2A', '*' -}}|
+          {%- endif -%}
+        {%- endfor -%}
       {%- endif -%}
     {%- endfor -%}
   {%- endcapture -%}

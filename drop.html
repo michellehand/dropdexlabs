@@ -19,6 +19,9 @@
 #drop-detail h3{font-size:clamp(25px,3vw,42px)}
 #drop-detail p{font:400 17px/1.55 "DM Sans",sans-serif;max-width:58ch;color:#d2d8cd;margin:14px 0}
 #drop-detail .dd-meta,#drop-detail small{font:12px/1.55 "DM Mono",monospace;letter-spacing:.055em;text-transform:uppercase;color:var(--acid)}
+#drop-detail .dd-title a{color:inherit;text-decoration:underline;text-decoration-color:var(--acid);text-underline-offset:.18em}
+#drop-detail .dd-title a:is(:hover,:focus-visible){color:var(--acid)}
+#drop-detail .dd-title .dd-by{line-height:1.4;overflow-wrap:anywhere}
 #drop-detail .dd-by{font:600 clamp(21px,2.4vw,34px)/1.2 "DM Sans",sans-serif;color:var(--paper)}
 .dd-duo{display:grid;grid-template-columns:1.1fr 1fr;gap:5%;align-items:center}
 .dd-duo>*{min-width:0}
@@ -163,13 +166,16 @@ body:has(.dd-viewer[open]){overflow:hidden}
 </main>
 <script src="card-watermark.js"></script>
 <script src="card-share.js?v=2"></script>
+<script src="archive-profiles.js"></script>
 <script>
 (() => {
   const root = document.getElementById('drop-detail');
   const id = new URLSearchParams(location.search).get('id')?.trim().toUpperCase();
   const esc = value => String(value ?? '—').replaceAll('&','&amp;').replaceAll('<','&lt;')
     .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-  const path = value => esc(value.split('/').map(encodeURIComponent).join('/'));
+  const profiles = window.DropDexProfiles;
+  const assetUrl = value => value.split('/').map(encodeURIComponent).join('/');
+  const path = value => esc(assetUrl(value));
   const core = {
     power: 'Listen for the force of the bass as it lands.',
     production: 'Listen for how the drums and bass fit together. Can you pick out the layers?',
@@ -250,12 +256,15 @@ body:has(.dd-viewer[open]){overflow:hidden}
     meta.name = 'description';
     meta.content = describeDrop(d, first);
     if (!meta.isConnected) document.head.append(meta);
+    profiles.dropSchema(d, assetUrl(file));
     root.innerHTML = `
     <section class="dd-hero">
       <div class="dd-title">
-        <div class="dd-meta">You found a drop / ${code}</div>
+        <div class="dd-meta"><a href="archive.html">Archive</a> / ${code}</div>
         <h1>${track}</h1>
-        <p class="dd-by">${artist}</p>
+        <p class="dd-by">${profiles.memberLinks(d.artist)}</p>
+        ${profiles.members(d.artist).length > 1
+          ? `<a class="dd-meta" href="${profiles.artistUrl(d.artist.trim())}">View collaboration →</a>` : ""}
         <p class="dd-meta dd-rank">Global rank ${rank(d.dropdex_rank_global)} · ${esc(d.rarity)} · ${esc(d.drop_time_display)}</p>
       </div>
       <figure class="dd-guide">
@@ -448,9 +457,7 @@ body:has(.dd-viewer[open]){overflow:hidden}
     return r.json();
   }).then(data => {
     // Restore punctuation stripped from a few display titles without changing asset paths.
-    const titles = {"Can_t Get Enough":"Can't Get Enough","don_t stop":"don't stop",
-      "Throwin_ Elbows":"Throwin' Elbows","Bass Cannon (Flux_s Version)":"Bass Cannon (Flux's Version)"};
-    for (const item of data) item.track = Object.hasOwn(titles,item.track) ? titles[item.track] : item.track;
+    for (const item of data) item.track = profiles.title(item.track);
     const d = data.find(item => item.dropdex_id===id);
     if (d) render(d,data);
     else missing();

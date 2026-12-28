@@ -1,0 +1,43 @@
+/* Shared artist directory and profile navigation. */
+.profile-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin: 1.2rem 0;
+  font: 500 13px/1.6 "DM Mono", monospace;
+  text-transform: uppercase;
+}
+.profile-members { font-size: 1.25rem; }
+.profile-nav a, .profile-members a, #artist-detail .hero-copy a {
+  color: var(--acid, #aaff36);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.profile-nav a:hover, .profile-members a:hover, #artist-detail .hero-copy a:hover {
+  color: var(--cyan);
+}
+#solo, #collaborations, #artist-grid { scroll-margin-top: 8rem; }
+a.archive-card {
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+a.archive-card:focus-visible {
+  outline: 2px solid var(--acid, #aaff36);
+  outline-offset: 3px;
+}
+#artist-detail h1, .archive-card .card-rank-row > div, .archive-stat-list strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#artist-detail .page-hero h1 {
+  font-size: clamp(2.5rem, 7vw, 6rem);
+  line-height: 1;
+  margin-block: .4em;
+  text-wrap: balance;
+}
+a.archive-card .card-rank-row .global-rank {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
