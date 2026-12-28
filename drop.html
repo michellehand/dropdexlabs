@@ -240,6 +240,66 @@ body:has(.dd-viewer[open]){overflow:hidden}
     return `${intro} Explore the ${card}.`;
   }
 
+  // Use the exact printed drop IDs. Other drops in the same track are different cards.
+  const firstEdition = new Set([
+    'DROP0013', 'DROP0035', 'DROP0053', 'DROP0063', 'DROP0089',
+    'DROP0092', 'DROP0113', 'DROP0123', 'DROP0131', 'DROP0137',
+    'DROP0139', 'DROP0165', 'DROP0181', 'DROP0195', 'DROP0200',
+    'DROP0236', 'DROP0254', 'DROP0270', 'DROP0275', 'DROP0311'
+  ]);
+  const packLaunch = Date.parse('2027-01-20T00:00:00-07:00'); // Denver midnight
+
+  function schedulePackLink(drop, serverDate) {
+    if (!firstEdition.has(drop.dropdex_id)) return;
+    const offer = root.querySelector('#dd-pack');
+    let timer, activated = false;
+    function update(time) {
+      if (activated) return;
+      clearTimeout(timer);
+      if (time >= packLaunch) {
+        activated = true;
+        offer.querySelector('.dd-meta').textContent = '04 / Series 1 · First Edition';
+        offer.querySelector('p').textContent =
+          `${drop.artist} — ${drop.track} (Drop ${drop.drop_no}) is one of 20 designs you can pull. Each pack holds 8 different cards. No specific card is guaranteed.`;
+        const button = offer.querySelector('a.dd-main');
+        button.href = new URL('/products/dropdex-first-edition-pack-edition-001', button.href).href;
+        button.textContent = 'Shop the First Edition Pack · $16.99 ↗';
+        offer.querySelector('details').remove();
+        const jump = document.createElement('a');
+        jump.className = 'dd-meta';
+        jump.href = '#dd-pack';
+        jump.textContent = 'Find this card in Series 1 ↓';
+        root.querySelector('.dd-title').append(jump);
+        window.removeEventListener('pageshow', onRestore);
+        return;
+      }
+      // Check a fresh server timestamp at launch, including for tabs left open.
+      // An incorrect device clock must never enable a pack link early.
+      timer = setTimeout(refresh, Number.isFinite(time)
+        ? Math.min(packLaunch - time, 2_000_000_000) : 60_000);
+    }
+    async function refresh() {
+      let time = NaN;
+      try {
+        const response = await fetch('drop.html?pack-clock=' + Date.now(), {method: 'HEAD', cache: 'no-store'});
+        if (response.ok) time = Date.parse(response.headers.get('Date'));
+      } catch {
+        // Leave the generic pack link in place and retry when online.
+      }
+      update(time);
+    }
+    function onRestore(event) {
+      if (event.persisted) refresh();
+    }
+    window.addEventListener('pageshow', onRestore);
+    // A cached archive can predate midnight even on a new visit.
+    if (!Number.isFinite(serverDate) || (serverDate < packLaunch && packLaunch - serverDate <= 600_000)) {
+      refresh();
+    } else {
+      update(serverDate);
+    }
+  }
+
   function render(d, data) {
     const artist = esc(d.artist), track = esc(d.track), code = esc(d.dropdex_id);
     const query = encodeURIComponent(d.artist+' '+d.track);
@@ -339,7 +399,7 @@ body:has(.dd-viewer[open]){overflow:hidden}
       <a id="match-link" class="dd-btn dd-main" href="arena.html">Explore the Arena ↗</a>
     </section>
     <section class="dd-duo">
-      <div>
+      <div id="dd-pack" style="scroll-margin-top: 8rem">
         <div class="dd-meta">04 / The collection · Series 1</div>
         <h2>Pocket <em>the drop.</em></h2>
         <p>Take a piece of the show home. Each Series 1 pack holds eight random cards from 20 designs. Only select Archive drops are in the set. No specific card is guaranteed.</p>
@@ -454,13 +514,15 @@ body:has(.dd-viewer[open]){overflow:hidden}
   if (!/^DROP\d+$/.test(id)) return missing();
   fetch('data/archive.json').then(r => {
     if (!r.ok) throw Error('Archive unavailable');
-    return r.json();
-  }).then(data => {
+    const serverDate = Date.parse(r.headers.get('Date'));
+    return r.json().then(data => ({data, serverDate}));
+  }).then(({data, serverDate}) => {
     // Restore punctuation stripped from a few display titles without changing asset paths.
     for (const item of data) item.track = profiles.title(item.track);
     const d = data.find(item => item.dropdex_id===id);
-    if (d) render(d,data);
-    else missing();
+    if (!d) return missing();
+    render(d,data);
+    schedulePackLink(d, serverDate);
   }).catch(err => {
     console.error(err);
     error('Record unavailable','We couldn’t load this drop. Try again in a moment.');
