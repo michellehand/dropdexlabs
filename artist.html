@@ -9,6 +9,7 @@
 <link href="style.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <script defer src="navigation.js"></script>
+<link href="profile-links.css" rel="stylesheet"/>
 </head>
 <!-- Google tag (gtag.js) -->
 <script src="dropdex-analytics.js"></script>
@@ -43,7 +44,10 @@
 </section>
 </main>
 
+<script src="archive-profiles.js"></script>
 <script>
+    const profiles = window.DropDexProfiles;
+    const esc = profiles.escape;
     const params = new URLSearchParams(window.location.search);
     const artistName = params.get("artist");
     const detail = document.getElementById("artist-detail");
@@ -99,10 +103,36 @@
       return sorted.length ? sorted[0][0] : "--";
     };
 
+    function describeArtist(artist, count, tracks, featured) {
+      const credit = artist.replace(/, ([^,]+)$/, " and $1");
+      const total = count === 1 ? "1 drop" : `${count} drops`;
+      const scope = tracks > 1 ? `${total} across ${tracks} tracks` : total;
+      const intro = `Explore ${scope} by ${credit} on DropDex.`;
+      const fallback = `${intro} Check the power, build and production stats for each drop.`;
+      if (!featured?.track || !featured.drop_class) return fallback;
+
+      const track = profiles.title(featured.track)
+        .replace(/\s+\(feat\. [^)]+\)/gi, "")
+        .replace(/\s+feat\. [^(]+/i, " ").trim();
+      const time = featured.drop_time_display ? ` at ${featured.drop_time_display}` : "";
+      let description;
+      if (track.includes("_")) {
+        // Keep filename punctuation out of the search preview.
+        description = `${intro} See the ${featured.drop_class} drop${time} and its power, build and production stats.`;
+      } else if (count === 1) {
+        description = `Explore “${track}” by ${credit} on DropDex. See the ${featured.drop_class} drop${time} and its power, build and production stats.`;
+      } else if (tracks === 1) {
+        description = `Compare power, build and production across ${total} in “${track}” by ${credit} on DropDex. Find the top-ranked drop.`;
+      } else {
+        description = `${intro} Start with “${track}”${time} and compare power, build and production.`;
+      }
+      return description.length <= 160 ? description : fallback;
+    }
+
     const renderDropCard = drop => {
       const rank = drop.dropdex_rank_global ?? "--";
       const battleRank = drop.battle_rank ?? "--";
-      const track = formatText(drop.track);
+      const track = formatText(profiles.title(drop.track));
       const dropNo = formatText(drop.drop_no);
       const releaseYear = formatText(drop.release_year);
       const dropdexId = formatText(drop.dropdex_id);
@@ -110,24 +140,25 @@
       const rarity = formatText(drop.rarity);
 
       return `
-        <article class="archive-card" onclick="window.location.href='drop.html?id=${drop.dropdex_id}'">
+        <a class="archive-card" href="${profiles.dropUrl(drop)}">
           <div class="card-topline">
-            <span>${rarity}</span>
-            <span>${dropdexId}</span>
+            <span>${esc(rarity)}</span>
+            <span>${esc(dropdexId)}</span>
           </div>
 
           <div class="card-rank-row">
-            <div class="global-rank">#${rank}</div>
+            <div class="global-rank">#${esc(rank)}</div>
             <div>
-              <h3>${track}</h3>
-              <p>Drop ${dropNo} <span>// ${releaseYear}</span></p>
+              <h3>${esc(track)}</h3>
+              ${drop.artist.includes(",") ? `<p>${esc(drop.artist)}</p>` : ""}
+              <p>Drop ${esc(dropNo)} <span>// ${esc(releaseYear)}</span></p>
             </div>
           </div>
 
           <div class="archive-stat-list">
             <div><span>DropDex</span><strong>${formatScore(drop.dropdex_score_abs)}</strong></div>
             <div><span>Battle Rank</span><strong>${formatRank(battleRank)}</strong></div>
-            <div><span>Class</span><strong>${dropClass}</strong></div>
+            <div><span>Class</span><strong>${esc(dropClass)}</strong></div>
           </div>
 
           <div class="metric-strip core-strip">
@@ -138,7 +169,7 @@
           </div>
 
           <div class="card-footer-link">View Drop Record →</div>
-        </article>
+        </a>
       `;
     };
 
@@ -160,18 +191,14 @@
           return response.json();
         })
         .then(data => {
-          const decodedArtist = decodeURIComponent(artistName);
-
-          const artistDrops = data.filter(drop =>
-            String(drop.artist).trim().toLowerCase() === decodedArtist.trim().toLowerCase()
-          );
-
-          if (!artistDrops.length) {
+          // URLSearchParams already decoded the credit, including literal percent signs.
+          const profile = profiles.index(data).get(profiles.normalize(artistName).toLowerCase());
+          if (!profile) {
             detail.innerHTML = `
               <section class="page-hero">
                 <div class="kicker">Artist Archive Error</div>
                 <h1>Artist Not Found</h1>
-                <p class="hero-copy">No archive records exist for ${decodedArtist}.</p>
+                <p class="hero-copy">No archive records exist for this artist.</p>
                 <div class="button-row">
                   <a class="button primary" href="archive.html">Return to Archive</a>
                 </div>
@@ -180,7 +207,7 @@
             return;
           }
 
-          const displayArtist = formatText(artistDrops[0].artist);
+          const {name: displayArtist, group, drops: artistDrops} = profile;
           const dropsAnalyzed = artistDrops.length;
           const tracks = new Set(artistDrops.map(d => d.track).filter(Boolean)).size;
 
@@ -206,16 +233,37 @@
             return aRank - bRank;
           });
 
-          document.title = `${displayArtist} | DropDex Artist Archive`;
+          const solo = sortedDrops.filter(d => !d.artist.includes(","));
+          const collabs = sortedDrops.filter(d => d.artist.includes(","));
+          const section = (id, label, drops) => drops.length ? `
+            <section class="section" id="${id}">
+              <div class="section-head"><h2>${label} (${drops.length})</h2></div>
+              <div class="archive-grid">${drops.map(renderDropCard).join("")}</div>
+            </section>` : "";
 
+          document.title = `${displayArtist} | DropDex Artist Archive`;
+          const meta = document.head.querySelector('meta[name="description"]') || document.createElement("meta");
+          meta.name = "description";
+          meta.content = describeArtist(displayArtist, dropsAnalyzed, tracks, bestDrop);
+          if (!meta.isConnected) document.head.append(meta);
+
+          profiles.profileSchema(profile, [...solo, ...collabs]);
           detail.innerHTML = `
             <section class="page-hero">
-              <div class="kicker">Artist Archive // DropDex Profile</div>
-              <h1>${displayArtist}</h1>
+              <nav class="profile-nav" aria-label="Breadcrumb">
+                <a href="archive.html">Archive</a> / <a href="artists.html">Artists</a> /
+                ${group ? "Collaboration" : "Profile"}
+              </nav>
+              <h1>${esc(displayArtist)}</h1>
+              ${group ? `<div class="profile-members">${profiles.memberLinks(displayArtist)}</div>` : ""}
               <p class="hero-copy">
-                ${dropsAnalyzed} drops analyzed across ${tracks} track${tracks === 1 ? "" : "s"}.
-                Highest ranked specimen: ${bestDrop ? `${bestDrop.track} (${formatRank(bestDrop.dropdex_rank_global)})` : "--"}.
+                ${dropsAnalyzed} drop${dropsAnalyzed === 1 ? "" : "s"} across ${tracks} track${tracks === 1 ? "" : "s"}.
+                ${bestDrop ? `Highest ranked drop: <a href="${profiles.dropUrl(bestDrop)}">${esc(profiles.title(bestDrop.track))} (${formatRank(bestDrop.dropdex_rank_global)})</a>.` : ""}
               </p>
+              <nav class="profile-nav" aria-label="Jump to drops">
+                ${solo.length ? `<a href="#solo">Solo drops (${solo.length})</a>` : ""}
+                ${collabs.length ? `<a href="#collaborations">${group ? "Drops together" : "Collaborations"} (${collabs.length})</a>` : ""}
+              </nav>
             </section>
 
             <section class="page-content">
@@ -235,7 +283,7 @@
                   <div class="kicker">Profile Metrics</div>
                   <h2>Measured behavior across the archive.</h2>
                   <p>
-                    These values summarize how ${displayArtist}'s analyzed drops currently behave inside the Edition 001 dataset.
+                    Based on ${group ? "this collaboration’s drops" : "all drops credited to " + esc(displayArtist)} in Edition 001.
                   </p>
                 </div>
 
@@ -247,30 +295,19 @@
                 </div>
 
                 <div class="archive-stat-list" style="margin-top: 24px;">
-                  <div><span>Most Common Class</span><strong>${mostCommonClass}</strong></div>
-                  <div><span>Most Common Rarity</span><strong>${mostCommonRarity}</strong></div>
-                  <div><span>Highest Power</span><strong>${bestPower ? `${bestPower.track} // ${formatScore(bestPower.power_score_abs)}` : "--"}</strong></div>
-                  <div><span>Highest Production</span><strong>${bestProduction ? `${bestProduction.track} // ${formatScore(bestProduction.production_score_abs)}` : "--"}</strong></div>
-                  <div><span>Best Build</span><strong>${bestBuild ? `${bestBuild.track} // ${formatScore(bestBuild.build_score_abs)}` : "--"}</strong></div>
+                  <div><span>Most Common Class</span><strong>${esc(mostCommonClass)}</strong></div>
+                  <div><span>Most Common Rarity</span><strong>${esc(mostCommonRarity)}</strong></div>
+                  <div><span>Highest Power</span><strong>${bestPower ? `${esc(profiles.title(bestPower.track))} // ${formatScore(bestPower.power_score_abs)}` : "--"}</strong></div>
+                  <div><span>Highest Production</span><strong>${bestProduction ? `${esc(profiles.title(bestProduction.track))} // ${formatScore(bestProduction.production_score_abs)}` : "--"}</strong></div>
+                  <div><span>Best Build</span><strong>${bestBuild ? `${esc(profiles.title(bestBuild.track))} // ${formatScore(bestBuild.build_score_abs)}` : "--"}</strong></div>
                 </div>
               </section>
 
-              <section class="section">
-                <div class="section-head">
-                  <div class="kicker">Artist Specimens</div>
-                  <h2>Archived drops.</h2>
-                  <p>
-                    Every DropDex record currently linked to ${displayArtist}.
-                  </p>
-                </div>
-
-                <div class="archive-grid">
-                  ${sortedDrops.map(renderDropCard).join("")}
-                </div>
-              </section>
+              ${section("solo", "Solo drops", solo)}
+              ${section("collaborations", group ? "Drops together" : "Collaborations", collabs)}
 
               <div class="button-row">
-                <a class="button" href="archive.html">Back to Archive</a>
+                <a class="button" href="artists.html">All Artists</a>
                 <a class="button primary" href="archive.html">Open Archive</a>
               </div>
             </section>

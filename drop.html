@@ -19,6 +19,9 @@
 #drop-detail h3{font-size:clamp(25px,3vw,42px)}
 #drop-detail p{font:400 17px/1.55 "DM Sans",sans-serif;max-width:58ch;color:#d2d8cd;margin:14px 0}
 #drop-detail .dd-meta,#drop-detail small{font:12px/1.55 "DM Mono",monospace;letter-spacing:.055em;text-transform:uppercase;color:var(--acid)}
+#drop-detail .dd-title a{color:inherit;text-decoration:underline;text-decoration-color:var(--acid);text-underline-offset:.18em}
+#drop-detail .dd-title a:is(:hover,:focus-visible){color:var(--acid)}
+#drop-detail .dd-title .dd-by{line-height:1.4;overflow-wrap:anywhere}
 #drop-detail .dd-by{font:600 clamp(21px,2.4vw,34px)/1.2 "DM Sans",sans-serif;color:var(--paper)}
 .dd-duo{display:grid;grid-template-columns:1.1fr 1fr;gap:5%;align-items:center}
 .dd-duo>*{min-width:0}
@@ -163,13 +166,16 @@ body:has(.dd-viewer[open]){overflow:hidden}
 </main>
 <script src="card-watermark.js"></script>
 <script src="card-share.js?v=2"></script>
+<script src="archive-profiles.js"></script>
 <script>
 (() => {
   const root = document.getElementById('drop-detail');
   const id = new URLSearchParams(location.search).get('id')?.trim().toUpperCase();
   const esc = value => String(value ?? '—').replaceAll('&','&amp;').replaceAll('<','&lt;')
     .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
-  const path = value => esc(value.split('/').map(encodeURIComponent).join('/'));
+  const profiles = window.DropDexProfiles;
+  const assetUrl = value => value.split('/').map(encodeURIComponent).join('/');
+  const path = value => esc(assetUrl(value));
   const core = {
     power: 'Listen for the force of the bass as it lands.',
     production: 'Listen for how the drums and bass fit together. Can you pick out the layers?',
@@ -217,6 +223,83 @@ body:has(.dd-viewer[open]){overflow:hidden}
     root.innerHTML = `<section><h1>${title}</h1><p>${message}</p>
       <a class="dd-btn dd-main" href="archive.html#collection">Search the Archive ↗</a></section>`;
   }
+
+  // Every drop shares this template. Keep the timestamp and number even when
+  // a long title or artist list leaves less room for the listening cue.
+  function describeDrop(d, first) {
+    const title = d.track.replace(/( \(feat\. [^)]+\))\1$/i, '$1');
+    const artists = d.artist.replace(/, ([^,]+)$/, ' and $1');
+    const song = `“${title}” by ${artists}`;
+    const moment = `Drop ${d.drop_no} at ${d.drop_time_display}`;
+    const card = `${d.drop_class} card on DropDex`;
+    const intro = `${song} · ${moment}.`;
+    if (first) {
+      const full = `${intro} Listen for ${traits[first]}. Explore the ${card}.`;
+      if (full.length <= 160) return full;
+    }
+    return `${intro} Explore the ${card}.`;
+  }
+
+  // Use the exact printed drop IDs. Other drops in the same track are different cards.
+  const firstEdition = new Set([
+    'DROP0013', 'DROP0035', 'DROP0053', 'DROP0063', 'DROP0089',
+    'DROP0092', 'DROP0113', 'DROP0123', 'DROP0131', 'DROP0137',
+    'DROP0139', 'DROP0165', 'DROP0181', 'DROP0195', 'DROP0200',
+    'DROP0236', 'DROP0254', 'DROP0270', 'DROP0275', 'DROP0311'
+  ]);
+  const packLaunch = Date.parse('2027-01-20T00:00:00-07:00'); // Denver midnight
+
+  function schedulePackLink(drop, serverDate) {
+    if (!firstEdition.has(drop.dropdex_id)) return;
+    const offer = root.querySelector('#dd-pack');
+    let timer, activated = false;
+    function update(time) {
+      if (activated) return;
+      clearTimeout(timer);
+      if (time >= packLaunch) {
+        activated = true;
+        offer.querySelector('.dd-meta').textContent = '04 / Series 1 · First Edition';
+        offer.querySelector('p').textContent =
+          `${drop.artist} — ${drop.track} (Drop ${drop.drop_no}) is one of 20 designs you can pull. Each pack holds 8 different cards. No specific card is guaranteed.`;
+        const button = offer.querySelector('a.dd-main');
+        button.href = new URL('/products/dropdex-first-edition-pack-edition-001', button.href).href;
+        button.textContent = 'Shop the First Edition Pack · $16.99 ↗';
+        offer.querySelector('details').remove();
+        const jump = document.createElement('a');
+        jump.className = 'dd-meta';
+        jump.href = '#dd-pack';
+        jump.textContent = 'Find this card in Series 1 ↓';
+        root.querySelector('.dd-title').append(jump);
+        window.removeEventListener('pageshow', onRestore);
+        return;
+      }
+      // Check a fresh server timestamp at launch, including for tabs left open.
+      // An incorrect device clock must never enable a pack link early.
+      timer = setTimeout(refresh, Number.isFinite(time)
+        ? Math.min(packLaunch - time, 2_000_000_000) : 60_000);
+    }
+    async function refresh() {
+      let time = NaN;
+      try {
+        const response = await fetch('drop.html?pack-clock=' + Date.now(), {method: 'HEAD', cache: 'no-store'});
+        if (response.ok) time = Date.parse(response.headers.get('Date'));
+      } catch {
+        // Leave the generic pack link in place and retry when online.
+      }
+      update(time);
+    }
+    function onRestore(event) {
+      if (event.persisted) refresh();
+    }
+    window.addEventListener('pageshow', onRestore);
+    // A cached archive can predate midnight even on a new visit.
+    if (!Number.isFinite(serverDate) || (serverDate < packLaunch && packLaunch - serverDate <= 600_000)) {
+      refresh();
+    } else {
+      update(serverDate);
+    }
+  }
+
   function render(d, data) {
     const artist = esc(d.artist), track = esc(d.track), code = esc(d.dropdex_id);
     const query = encodeURIComponent(d.artist+' '+d.track);
@@ -229,12 +312,19 @@ body:has(.dd-viewer[open]){overflow:hidden}
     const rows = Object.entries(d).filter(([k]) => !k.endsWith('_path')).map(([key,val]) =>
       `<tr><th scope="row">${esc(key.replaceAll('_',' '))}</th><td>${esc(typeof val==='number'? +val.toFixed(4):val)}</td></tr>`).join('');
     document.title = d.track+' — '+d.artist+' | DropDex';
+    const meta = document.head.querySelector('meta[name="description"]') || document.createElement('meta');
+    meta.name = 'description';
+    meta.content = describeDrop(d, first);
+    if (!meta.isConnected) document.head.append(meta);
+    profiles.dropSchema(d, assetUrl(file));
     root.innerHTML = `
     <section class="dd-hero">
       <div class="dd-title">
-        <div class="dd-meta">You found a drop / ${code}</div>
+        <div class="dd-meta"><a href="archive.html">Archive</a> / ${code}</div>
         <h1>${track}</h1>
-        <p class="dd-by">${artist}</p>
+        <p class="dd-by">${profiles.memberLinks(d.artist)}</p>
+        ${profiles.members(d.artist).length > 1
+          ? `<a class="dd-meta" href="${profiles.artistUrl(d.artist.trim())}">View collaboration →</a>` : ""}
         <p class="dd-meta dd-rank">Global rank ${rank(d.dropdex_rank_global)} · ${esc(d.rarity)} · ${esc(d.drop_time_display)}</p>
       </div>
       <figure class="dd-guide">
@@ -309,7 +399,7 @@ body:has(.dd-viewer[open]){overflow:hidden}
       <a id="match-link" class="dd-btn dd-main" href="arena.html">Explore the Arena ↗</a>
     </section>
     <section class="dd-duo">
-      <div>
+      <div id="dd-pack" style="scroll-margin-top: 8rem">
         <div class="dd-meta">04 / The collection · Series 1</div>
         <h2>Pocket <em>the drop.</em></h2>
         <p>Take a piece of the show home. Each Series 1 pack holds eight random cards from 20 designs. Only select Archive drops are in the set. No specific card is guaranteed.</p>
@@ -424,15 +514,15 @@ body:has(.dd-viewer[open]){overflow:hidden}
   if (!/^DROP\d+$/.test(id)) return missing();
   fetch('data/archive.json').then(r => {
     if (!r.ok) throw Error('Archive unavailable');
-    return r.json();
-  }).then(data => {
+    const serverDate = Date.parse(r.headers.get('Date'));
+    return r.json().then(data => ({data, serverDate}));
+  }).then(({data, serverDate}) => {
     // Restore punctuation stripped from a few display titles without changing asset paths.
-    const titles = {"Can_t Get Enough":"Can't Get Enough","don_t stop":"don't stop",
-      "Throwin_ Elbows":"Throwin' Elbows","Bass Cannon (Flux_s Version)":"Bass Cannon (Flux's Version)"};
-    for (const item of data) item.track = Object.hasOwn(titles,item.track) ? titles[item.track] : item.track;
+    for (const item of data) item.track = profiles.title(item.track);
     const d = data.find(item => item.dropdex_id===id);
-    if (d) render(d,data);
-    else missing();
+    if (!d) return missing();
+    render(d,data);
+    schedulePackLink(d, serverDate);
   }).catch(err => {
     console.error(err);
     error('Record unavailable','We couldn’t load this drop. Try again in a moment.');

@@ -7,10 +7,12 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>DropDex | Artists</title>
+<meta name="description" content="Browse artists and collaborations in the DropDex archive. Explore each artist’s solo drops, collaborations, track stats and trading cards."/>
 <link href="assets/logos/dd-logo-lasers.png" rel="icon" type="image/png"/>
 <link href="style.css" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&amp;family=DM+Mono:wght@400;500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <script defer src="navigation.js"></script>
+<link href="profile-links.css" rel="stylesheet"/>
 </head>
 <body class="page-artists">
 <aside class="dd-launch-banner" aria-label="DropDex shop launch">
@@ -36,17 +38,25 @@
 <div class="archive-subnav"><a href="archive.html">DROPS</a><a class="active" href="artists.html">ARTISTS</a><a href="rankings.html">RANKINGS</a></div>
 <section class="record-intro" data-section="01">
 <div class="kicker">Archive Directory</div>
-<h1>Artists</h1>
+<h2>Artists</h2>
 <p class="hero-copy">
-        Browse all artists currently represented in Edition 001.
+        Explore each artist’s solo drops and collaborations in Edition 001.
       </p>
 </section>
 <section class="page-content" data-section="02">
+<nav class="profile-nav" aria-label="Browse profiles"></nav>
 <div class="archive-grid" id="artist-grid"></div>
+<section id="collaborations" class="section" hidden>
+  <div class="section-head"><h2>Collaborations</h2></div>
+  <div class="archive-grid" id="group-grid"></div>
+</section>
 </section>
 </main>
 
+<script src="archive-profiles.js"></script>
 <script>
+    const profiles = window.DropDexProfiles;
+    const esc = profiles.escape;
     const artistGrid = document.getElementById("artist-grid");
 
     const formatScore = value => {
@@ -65,21 +75,8 @@
         return response.json();
       })
       .then(data => {
-        const artists = {};
-
-        data.forEach(drop => {
-          const artist = String(drop.artist ?? "").trim();
-          if (!artist) return;
-
-          if (!artists[artist]) {
-            artists[artist] = [];
-          }
-
-          artists[artist].push(drop);
-        });
-
-        const artistCards = Object.entries(artists)
-          .map(([artist, drops]) => {
+        const artistCards = [...profiles.index(data).values()]
+          .map(({name: artist, drops, group}) => {
             const validScores = drops
               .map(d => Number(d.dropdex_score_abs))
               .filter(Number.isFinite);
@@ -97,7 +94,7 @@
               : null;
 
             return {
-              artist,
+              artist, group,
               dropCount: drops.length,
               trackCount: new Set(drops.map(d => d.track).filter(Boolean)).size,
               avgScore,
@@ -105,26 +102,24 @@
             };
           })
           .sort((a, b) => {
+            if (a.group !== b.group) return a.group ? 1 : -1;
             if (a.bestRank === null) return 1;
             if (b.bestRank === null) return -1;
             return a.bestRank - b.bestRank;
           });
 
-        artistGrid.innerHTML = artistCards.map(card => `
-          <article
-            class="archive-card"
-            onclick="window.location.href='artist.html?artist=${encodeURIComponent(card.artist)}'"
-          >
+        const renderCard = card => `
+          <a class="archive-card" href="${profiles.artistUrl(card.artist)}">
             <div class="card-topline">
-              <span>Artist Profile</span>
-              <span>${card.dropCount} Drops</span>
+              <span>${card.group ? "Collaboration" : "Artist Profile"}</span>
+              <span>${card.dropCount} ${card.dropCount === 1 ? "Drop" : "Drops"}</span>
             </div>
 
             <div class="card-rank-row">
               <div class="global-rank">${formatRank(card.bestRank)}</div>
 
               <div>
-                <h3>${card.artist}</h3>
+                <h3>${esc(card.artist)}</h3>
                 <p>${card.trackCount} track${card.trackCount === 1 ? "" : "s"} <span>// ${card.dropCount} archived drop${card.dropCount === 1 ? "" : "s"}</span></p>
               </div>
             </div>
@@ -142,10 +137,19 @@
             </div>
 
             <div class="card-footer-link">
-              View Artist Profile →
+              View ${card.group ? "Collaboration" : "Artist Profile"} →
             </div>
-          </article>
-        `).join("");
+          </a>
+        `;
+        const artists = artistCards.filter(card => !card.group);
+        const groups = artistCards.filter(card => card.group);
+        artistGrid.innerHTML = artists.map(renderCard).join("");
+        document.getElementById("group-grid").innerHTML = groups.map(renderCard).join("");
+        document.getElementById("collaborations").hidden = !groups.length;
+        document.querySelector(".profile-nav").innerHTML = `
+          <a href="#artist-grid">Artists (${artists.length})</a>
+          ${groups.length ? `<a href="#collaborations">Collaborations (${groups.length})</a>` : ""}`;
+        profiles.directorySchema(artistCards.map(card => ({name: card.artist})));
       })
       .catch(error => {
         artistGrid.innerHTML = `
