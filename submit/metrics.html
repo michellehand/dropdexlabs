@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>DropDex producer form</title>
+<script>
+(() => {
+  if (window.parent === window || !['dropdexlabs.com','www.dropdexlabs.com'].includes(location.hostname)) return;
+  try {
+    if (sessionStorage.getItem('dd_test')==='1'||localStorage.getItem('dd_no_analytics')==='1'||document.cookie.split(';').some(c=>c.trim()==='dd_no_analytics=1')) return;
+  } catch { return; }
+  const tag='G-ZXBHQZ4CBF';
+  const page_location=location.origin+'/submit/';
+  window.dataLayer=[];
+  function send(){ window.dataLayer.push(arguments); }
+  send('js',new Date());
+  send('config',tag,{send_page_view:false,page_location,page_referrer:'',allow_google_signals:false,allow_ad_personalization_signals:false});
+  window.addEventListener('message',e=>{
+    if(e.source!==window.parent||e.origin!==location.origin) return;
+    const {name,stage}=e.data||{};
+    if(!['producer_form_view','producer_form_start','producer_submit_attempt','producer_submit_error','producer_submit_success'].includes(name)) return;
+    const params={page_location,page_referrer:''};
+    if(['validation','prepare','artwork','audio'].includes(stage)) params.failure_stage=stage;
+    send('event',name,params);
+  });
+  const script=document.createElement('script');
+  script.async=true;
+  script.src='https://www.googletagmanager.com/gtag/js?id='+tag;
+  document.head.append(script);
+})();
+</script>

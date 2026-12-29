@@ -115,13 +115,18 @@
     }
   }
 
+  let placement;
+  function report(name, reason) {
+    try { window.trackDropDex?.(name, {link_placement:placement, ...(reason ? {failure_stage:reason} : {})}); } catch {}
+  }
   let opened, pending = false, done = false;
   function openSignup(source) {
     clearTimeout(timer);
     if (dialog.open) return;
     dialog.showModal();
     opened = Date.now();
-    window.trackDropDex?.('pack_alert_open', { link_placement: source });
+    placement = source;
+    report('pack_alert_open');
   }
 
   const timer = setTimeout(() => {
@@ -165,6 +170,7 @@
   const help = form.querySelector('#help');
   dialog.addEventListener('close', () => {
     if (!pending && !done) {
+      report('pack_alert_dismiss');
       if (!status.textContent) snooze(1);
       form.reset();
     }
@@ -173,6 +179,7 @@
     event.preventDefault();
     if (pending || done) return;
     pending = true;
+    report('pack_alert_attempt');
     join.disabled = email.readOnly = true;
     join.textContent = 'Saving…';
     status.textContent = '';
@@ -190,19 +197,19 @@
       if (!response.ok) throw Error();
       const result = await response.json();
       if (result.status === 'invalid') {
+        report('pack_alert_error','invalid');
         status.textContent = 'Check your email address and try again.';
         return;
       }
-      if (!['saved','existing'].includes(result.status)) throw Error();
+      if (!['saved','existing'].includes(result.status)) throw Error(result.status === 'busy' ? 'busy' : 'response');
       done = true;
       snooze(90);
       form.reset();
       join.textContent = 'You’re on the list ✓';
       status.textContent = 'We’ll email you when new packs drop.';
-      if (result.status === 'saved') {
-        try { window.trackDropDex?.('pack_alert_submit', {}); } catch {}
-      }
-    } catch {
+      report(result.status === 'saved' ? 'pack_alert_submit' : 'pack_alert_existing');
+    } catch (error) {
+      report('pack_alert_error',controller.signal.aborted ? 'timeout' : error?.message === 'busy' ? 'busy' : 'unconfirmed');
       status.textContent = 'We couldn’t confirm your signup. Please try again.';
       help.hidden = false;
       help.style.display = 'block';

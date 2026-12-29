@@ -46,13 +46,40 @@
   window.trackDropDex = (name, details) => {
     if (name === 'card_view') {
       currentCard = details;
+      // Require ten visible seconds on this card page.
+      let remaining = 10000, since, timer;
+      const watch = () => {
+        clearTimeout(timer);
+        if (since != null) remaining -= performance.now() - since;
+        since = null;
+        if (document.hidden) return;
+        since = performance.now();
+        timer = setTimeout(() => {
+          document.removeEventListener('visibilitychange', watch);
+          if (currentCard === details && !document.hidden) gtag('event','card_view_10s',details);
+        }, Math.max(0,remaining));
+      };
+      document.addEventListener('visibilitychange',watch);
+      watch();
       if (printedCard) gtag('event', 'card_qr_visit', details);
     }
+    if (name === 'archive_search' && details.search_outcome === 'no_matches') gtag('event','archive_no_results',{});
     gtag('event', name, details);
   };
 
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
+    if (link?.pathname.endsWith('/artist.html')) {
+      const artist = new URL(link.href).searchParams.get('artist');
+      if (artist) gtag('event','artist_click',{artist_name:artist.slice(0,100)});
+    }
+    if (link && /(^|[.])(instagram|tiktok|facebook|threads)[.]com$/.test(link.hostname))
+      gtag('event','social_click',{link_placement:link.hostname});
+    if (link?.closest('.dd-listen')) gtag('event','listen_click',{...currentCard,link_placement:link.hostname});
+    if (event.target.closest('.dd-guide [aria-haspopup="dialog"], .dd-collection'))
+      gtag('event','card_enlarge',currentCard);
+    if (event.target.closest('#view-sound'))
+      gtag('event','fingerprint_toggle',{...currentCard,link_placement:event.target.closest('#view-sound').getAttribute('aria-pressed')==='true'?'fingerprint':'spectrogram'});
     if (!link || link.hostname !== 'shop.dropdexlabs.com') return;
     let placement = 'page';
     if (link.closest('.dd-launch-banner')) placement = 'launch_banner';
@@ -60,6 +87,13 @@
     else if (link.closest('footer')) placement = 'footer';
     gtag('event', 'shop_click', { ...currentCard, link_placement: placement });
   }, true);
+
+  if (['/model.html','/metrics.html','/classification.html','/frequency-lab.html'].includes(page.pathname))
+    gtag('event','methodology_view',{link_placement:page.pathname});
+  document.addEventListener('toggle', event => {
+    if (event.target.matches?.('details[open]') && event.target.querySelector('.waitlist-form'))
+      gtag('event','card_vote_open',currentCard);
+  },true);
 
   // Count valid submission attempts. Formspree handles confirmation off-site.
   document.addEventListener('submit', event => {
