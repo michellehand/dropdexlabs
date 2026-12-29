@@ -23,11 +23,11 @@
   window.matchMedia('(max-width: 1100px)').addEventListener('change', () => setOpen(false));
 })();
 
-// Pack alerts share Shopify's newsletter list across the main site and store.
+// Pack alerts are collected privately for manual Shopify import.
 (() => {
   if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
 
-  const storageKey = 'dropdex.packAlerts.nextPrompt';
+  const storageKey = 'dropdex.packAlerts.v2.nextPrompt';
   const day = 86400000;
   const bannerLink = document.querySelector('.dd-launch-banner > a');
   const host = document.createElement('div');
@@ -87,18 +87,20 @@
       small { display: block; margin-top: 14px; color: #b4bdb2; font-size: 13px; }
     </style>
     <dialog aria-labelledby="pack-title" aria-describedby="pack-description">
-      <form action="https://shop.dropdexlabs.com/contact#contact_form" method="post">
+      <form action="https://script.google.com/macros/s/AKfycbyZGA8ZQLbtcrbgdcCmJrHxv5f_Bf2F86TTDalxszMmttFdMOUvFSHVcG3qiiYLC2V5Sw/exec" method="post">
         <button class="close" type="button" autofocus aria-label="Close signup">×</button>
         <div class="label">DROPDEX / PACK ALERTS</div>
         <h2 id="pack-title">DON’T MISS<br>THE <span>NEXT DROP.</span></h2>
         <p id="pack-description">Get an email when new DropDex card packs go on sale.</p>
-        <input type="hidden" name="form_type" value="customer">
-        <input type="hidden" name="utf8" value="✓">
-        <input type="hidden" name="contact[tags]" value="newsletter,pack-alerts">
+        <div aria-hidden="true" style="position:absolute;left:-10000px">
+          <input name="website" tabindex="-1" autocomplete="off" aria-label="Leave empty">
+        </div>
         <label for="pack-email">Email address</label>
-        <input id="pack-email" type="email" name="contact[email]" autocomplete="email" required>
+        <input id="pack-email" type="email" name="email" maxlength="254" autocomplete="email" required>
         <button class="join" type="submit">Join the email list →</button>
-        <small>Sign up through the DropDex shop. Unsubscribe anytime.</small>
+        <small>By joining, you agree to get DropDex pack emails. Unsubscribe anytime.</small>
+        <small role="status" aria-live="polite"></small>
+        <small hidden id="help" style="display:none">Still stuck? <a style="color:#7cff2b" href="mailto:archivist@dropdexlabs.com?subject=Please%20subscribe%20me%20to%20DropDex%20pack%20alerts">Request alerts by email</a></small>
       </form>
     </dialog>`;
   document.body.append(host);
@@ -113,11 +115,12 @@
     }
   }
 
+  let opened, pending = false, done = false;
   function openSignup(source) {
     clearTimeout(timer);
     if (dialog.open) return;
     dialog.showModal();
-    snooze(7);
+    opened = Date.now();
     window.trackDropDex?.('pack_alert_open', { link_placement: source });
   }
 
@@ -156,9 +159,60 @@
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
   });
-  dialog.addEventListener('close', () => form.reset());
-  form.addEventListener('submit', () => {
-    snooze(90);
-    window.trackDropDex?.('pack_alert_submit', {});
+  const email = form.elements.email;
+  const join = form.querySelector('.join');
+  const status = form.querySelector('[role=status]');
+  const help = form.querySelector('#help');
+  dialog.addEventListener('close', () => {
+    if (!pending && !done) {
+      if (!status.textContent) snooze(1);
+      form.reset();
+    }
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (pending || done) return;
+    pending = true;
+    join.disabled = email.readOnly = true;
+    join.textContent = 'Saving…';
+    status.textContent = '';
+    help.style.display = 'none';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      const body = new URLSearchParams({
+        email: email.value.trim(), consent: 'packs-v1',
+        website: form.elements.website.value, elapsed: String(Date.now() - opened)
+      });
+      const response = await fetch(form.action, {
+        method: 'POST', body, signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer'
+      });
+      if (!response.ok) throw Error();
+      const result = await response.json();
+      if (result.status === 'invalid') {
+        status.textContent = 'Check your email address and try again.';
+        return;
+      }
+      if (!['saved','existing'].includes(result.status)) throw Error();
+      done = true;
+      snooze(90);
+      form.reset();
+      join.textContent = 'You’re on the list ✓';
+      status.textContent = 'We’ll email you when new packs drop.';
+      if (result.status === 'saved') {
+        try { window.trackDropDex?.('pack_alert_submit', {}); } catch {}
+      }
+    } catch {
+      status.textContent = 'We couldn’t confirm your signup. Please try again.';
+      help.hidden = false;
+      help.style.display = 'block';
+    } finally {
+      clearTimeout(timeout);
+      pending = false;
+      if (!done) {
+        join.disabled = email.readOnly = false;
+        join.textContent = 'Join the email list →';
+      }
+    }
   });
 })();
